@@ -17,7 +17,9 @@ import {
   Stack,
   Tabs,
   Tab,
-  Tooltip
+  Tooltip,
+  Button,
+  Collapse
 } from '@mui/material';
 import {
   Agriculture as AgricultureIcon,
@@ -34,13 +36,16 @@ import {
   Nature as NatureIcon,
   FilterVintage as EcoIcon,
   ViewTimeline as TimelineIcon,
-  CalendarToday as CalendarViewIcon
+  CalendarToday as CalendarViewIcon,
+  ExpandMore as ExpandMoreIcon,
+  ExpandLess as ExpandLessIcon
 } from '@mui/icons-material';
 import { useCropCalendar } from '../context/CropCalendarContext';
 
 const CalendarResults: React.FC = () => {
   const { cropCalendar } = useCropCalendar();
   const [timelineView, setTimelineView] = useState<'timeline' | 'calendar'>('timeline');
+  const [irrigationExpanded, setIrrigationExpanded] = useState(false);
 
   if (!cropCalendar) {
     return (
@@ -620,9 +625,31 @@ const CalendarResults: React.FC = () => {
                 </Box>
 
                 <Box>
-                  <Typography variant="subtitle2" gutterBottom color="primary">Irrigation</Typography>
+                  <Box display="flex" alignItems="center" justifyContent="space-between" mb={1}>
+                    <Typography variant="subtitle2" color="primary">
+                      Irrigation Schedule ({cropCalendar.maintenanceSchedule.irrigation.length} events)
+                    </Typography>
+                    {cropCalendar.maintenanceSchedule.irrigation.length > 3 && (
+                      <Button
+                        size="small"
+                        startIcon={irrigationExpanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+                        onClick={() => setIrrigationExpanded(!irrigationExpanded)}
+                        sx={{ 
+                          textTransform: 'none',
+                          fontSize: '0.75rem',
+                          minWidth: 'auto',
+                          py: 0.5,
+                          px: 1
+                        }}
+                      >
+                        {irrigationExpanded ? 'Show Less' : 'View All'}
+                      </Button>
+                    )}
+                  </Box>
+                  
                   <List dense>
-                    {cropCalendar.maintenanceSchedule.irrigation.map((irr, index) => (
+                    {/* Always show first 3 items */}
+                    {cropCalendar.maintenanceSchedule.irrigation.slice(0, 3).map((irr, index) => (
                       <ListItem key={index} sx={{ px: 0 }}>
                         <ListItemIcon sx={{ minWidth: 36 }}>
                           <WaterIcon color="info" fontSize="small" />
@@ -633,6 +660,36 @@ const CalendarResults: React.FC = () => {
                         />
                       </ListItem>
                     ))}
+                    
+                    {/* Collapsible section for remaining items */}
+                    {cropCalendar.maintenanceSchedule.irrigation.length > 3 && (
+                      <Collapse in={irrigationExpanded}>
+                        {cropCalendar.maintenanceSchedule.irrigation.slice(3).map((irr, index) => (
+                          <ListItem key={index + 3} sx={{ px: 0 }}>
+                            <ListItemIcon sx={{ minWidth: 36 }}>
+                              <WaterIcon color="info" fontSize="small" />
+                            </ListItemIcon>
+                            <ListItemText
+                              primary={`${irr.amount} ${irr.unit} - ${irr.duration} min`}
+                              secondary={`${formatDate(irr.date)} • ${irr.timing}`}
+                            />
+                          </ListItem>
+                        ))}
+                      </Collapse>
+                    )}
+                    
+                    {/* Show summary when collapsed */}
+                    {!irrigationExpanded && cropCalendar.maintenanceSchedule.irrigation.length > 3 && (
+                      <ListItem sx={{ px: 0, py: 0.5 }}>
+                        <ListItemText
+                          primary={
+                            <Typography variant="caption" color="text.secondary" fontStyle="italic">
+                              ... and {cropCalendar.maintenanceSchedule.irrigation.length - 3} more irrigation events
+                            </Typography>
+                          }
+                        />
+                      </ListItem>
+                    )}
                   </List>
                 </Box>
               </Stack>
