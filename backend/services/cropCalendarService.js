@@ -349,7 +349,7 @@ class CropCalendarService {
   calculateMaintenanceSchedule(crop, plantingDate, area, satelliteData) {
     const plantDate = moment(plantingDate);
     const fertilization = [];
-    const irrigation = [];
+    let irrigation = [];
 
     // Calculate fertilization schedule
     crop.fertilizationSchedule.forEach(fert => {
@@ -369,24 +369,10 @@ class CropCalendarService {
       });
     });
 
-    // Calculate irrigation schedule based on satellite data
-    const baseIrrigationFrequency = this.calculateIrrigationFrequency(satelliteData, crop);
-    const totalGrowingDays = crop.growingPeriodDays;
-    
-    for (let day = 7; day <= totalGrowingDays; day += baseIrrigationFrequency) {
-      const irrigationDate = plantDate.clone().add(day, 'days');
-      const waterAmount = this.calculateWaterAmount(crop, area, satelliteData);
-      
-      irrigation.push({
-        date: irrigationDate.format('YYYY-MM-DD'),
-        amount: waterAmount,
-        unit: 'liters',
-        method: 'Surface irrigation recommended',
-        duration: Math.round(waterAmount / 50), // Assuming 50L/hour flow rate
-        timing: 'Early morning (6-8 AM) or evening (6-8 PM)',
-        stage: this.getGrowthStageAtDate(crop, plantDate, irrigationDate)
-      });
-    }
+    // Generate precision irrigation schedule using live soil data
+    console.log('🌱 Generating precision irrigation schedule using live soil data...');
+    const plantingEndDate = plantDate.clone().add(crop.growingPeriodDays, 'days');
+    irrigation = this.generatePrecisionIrrigationSchedule(crop, area, satelliteData, plantDate, plantingEndDate);
 
     return {
       fertilization,
@@ -527,21 +513,246 @@ class CropCalendarService {
     return 1.0; // Normal growth
   }
 
+  /**
+   * Calculate irrigation frequency based on live soil data and crop requirements
+   * Enhanced with multi-source soil moisture data
+   * @param {Object} satelliteData - Contains live soil moisture from multiple sources
+   * @param {Object} crop - Crop requirements and characteristics
+   * @returns {number} Irrigation frequency in days
+   */
   calculateIrrigationFrequency(satelliteData, crop) {
     const basePrecipitation = satelliteData.precipitation.last7Days;
     const soilMoisture = satelliteData.soilMoisture.percentage;
+    const soilMoistureSource = satelliteData.soilMoisture.source;
+    const soilDepth = satelliteData.soilMoisture.depth;
+    const confidence = satelliteData.soilMoisture.confidence || 0.7;
     
-    if (basePrecipitation > 30 || soilMoisture > 70) return 10; // Less frequent
-    if (basePrecipitation < 10 && soilMoisture < 30) return 3; // More frequent
-    return 7; // Normal frequency
+    console.log(`🌱 Calculating irrigation using LIVE soil data: ${soilMoisture}% moisture (${soilMoistureSource})`);
+    
+    // Get crop-specific soil moisture requirements
+    const cropMinMoisture = crop.requirements?.soilMoisture?.minimum || 30;
+    const cropOptimalMoisture = crop.requirements?.soilMoisture?.optimal || 50;
+    const cropMaxMoisture = crop.requirements?.soilMoisture?.maximum || 80;
+    
+    // Base irrigation frequency calculation using live soil data
+    let irrigationDays = 7; // Default weekly irrigation
+    
+    // Adjust based on current soil moisture relative to crop needs
+    if (soilMoisture < cropMinMoisture) {
+      // Critical: Soil moisture below crop minimum
+      irrigationDays = 1; // Daily irrigation needed
+      console.log(`🚨 CRITICAL: Soil moisture ${soilMoisture}% below crop minimum ${cropMinMoisture}% - Daily irrigation required`);
+    } else if (soilMoisture < cropOptimalMoisture) {
+      // Low: Below optimal but above minimum
+      irrigationDays = Math.max(2, 5 - Math.floor((cropOptimalMoisture - soilMoisture) / 5));
+      console.log(`⚠️ LOW: Soil moisture ${soilMoisture}% below optimal ${cropOptimalMoisture}% - Irrigation every ${irrigationDays} days`);
+    } else if (soilMoisture <= cropMaxMoisture) {
+      // Optimal: Within good range
+      irrigationDays = 7; // Weekly irrigation sufficient
+      console.log(`✅ OPTIMAL: Soil moisture ${soilMoisture}% in good range - Weekly irrigation sufficient`);
+    } else {
+      // Excessive: Above maximum, reduce irrigation
+      irrigationDays = Math.min(14, 10 + Math.floor((soilMoisture - cropMaxMoisture) / 10));
+      console.log(`💧 EXCESS: Soil moisture ${soilMoisture}% above maximum ${cropMaxMoisture}% - Reduce to every ${irrigationDays} days`);
+    }
+    
+    // Adjust for recent precipitation
+    if (basePrecipitation > 30) {
+      irrigationDays = Math.min(irrigationDays * 1.5, 14); // Extend irrigation intervals
+      console.log(`🌧️ Recent heavy rain (${basePrecipitation}mm) - Extending irrigation to every ${irrigationDays} days`);
+    } else if (basePrecipitation < 5) {
+      irrigationDays = Math.max(irrigationDays * 0.7, 1); // Increase irrigation frequency
+      console.log(`☀️ Low recent rainfall (${basePrecipitation}mm) - Increasing irrigation to every ${irrigationDays} days`);
+    }
+    
+    // Adjust based on data source confidence
+    if (confidence < 0.6) {
+      // Lower confidence data - be more conservative
+      irrigationDays = Math.max(irrigationDays * 0.8, 2);
+      console.log(`📊 Lower confidence data (${confidence}) - Conservative irrigation every ${irrigationDays} days`);
+    } else if (confidence > 0.9) {
+      // High confidence data - can be more precise
+      console.log(`📊 High confidence data (${confidence}) - Precise irrigation scheduling`);
+    }
+    
+    // Special adjustments for different soil depths
+    if (soilDepth === '0-5cm' || soilDepth === '0-7cm') {
+      // Shallow measurements need more frequent monitoring
+      irrigationDays = Math.max(irrigationDays * 0.9, 1);
+      console.log(`📏 Shallow soil measurement (${soilDepth}) - Slightly more frequent irrigation`);
+    } else if (soilDepth === '0-100cm') {
+      // Deep measurements allow longer intervals
+      irrigationDays = Math.min(irrigationDays * 1.1, 10);
+      console.log(`📏 Deep soil measurement (${soilDepth}) - Longer irrigation intervals possible`);
+    }
+    
+    // Log the data source for tracking
+    console.log(`📡 Soil data source: ${soilMoistureSource} (depth: ${soilDepth}, confidence: ${confidence})`);
+    
+    return Math.round(irrigationDays);
   }
 
+  /**
+   * Calculate precise water amount using live soil data and evapotranspiration
+   * @param {Object} crop 
+   * @param {number} area 
+   * @param {Object} satelliteData 
+   * @returns {number} Water amount in liters
+   */
   calculateWaterAmount(crop, area, satelliteData) {
-    const baseWaterNeed = crop.waterRequirement || 25; // L per m² per week
-    const areaInSquareMeters = area * 4047; // Assuming area is in acres
-    const precipitationAdjustment = Math.max(0, 1 - (satelliteData.precipitation.last7Days / 30));
+    const areaInSquareMeters = area * 4047; // Convert acres to m²
+    const soilMoisture = satelliteData.soilMoisture.percentage;
+    const precipitationLast7Days = satelliteData.precipitation.last7Days || 0;
     
-    return Math.round(baseWaterNeed * areaInSquareMeters * precipitationAdjustment / 7); // Daily amount
+    // Base water requirement (L/m²/week)
+    const baseWaterNeed = crop.waterRequirement || 25;
+    
+    // Calculate water deficit based on live soil data
+    const cropOptimalMoisture = crop.requirements?.soilMoisture?.optimal || 50;
+    const moistureDeficit = Math.max(0, cropOptimalMoisture - soilMoisture);
+    
+    // Water needed to restore optimal moisture (simplified calculation)
+    const deficitWaterNeed = moistureDeficit * 2; // 2L/m² per percentage point deficit
+    
+    // Precipitation adjustment - subtract recent rainfall
+    const precipitationCredit = Math.min(precipitationLast7Days * 0.8, baseWaterNeed * 0.5);
+    
+    // Calculate total water need
+    const totalWaterNeed = Math.max(
+      baseWaterNeed - precipitationCredit + deficitWaterNeed,
+      baseWaterNeed * 0.2 // Minimum 20% of base requirement
+    );
+    
+    // Daily water amount
+    const dailyWaterAmount = Math.round(totalWaterNeed * areaInSquareMeters / 7);
+    
+    console.log(`💧 Water calculation: Deficit=${moistureDeficit}%, Need=${totalWaterNeed}L/m²/week, Daily=${dailyWaterAmount}L`);
+    
+    return dailyWaterAmount;
+  }
+
+  /**
+   * Generate precision irrigation schedule using live soil data
+   * @param {Object} crop 
+   * @param {number} area 
+   * @param {Object} satelliteData 
+   * @param {moment.Moment} startDate 
+   * @param {moment.Moment} endDate 
+   * @returns {Array} Detailed irrigation schedule
+   */
+  generatePrecisionIrrigationSchedule(crop, area, satelliteData, startDate, endDate) {
+    const schedule = [];
+    const irrigationFrequency = this.calculateIrrigationFrequency(satelliteData, crop);
+    const baseWaterAmount = this.calculateWaterAmount(crop, area, satelliteData);
+    
+    console.log(`🌱 Generating precision irrigation schedule with ${irrigationFrequency}-day intervals`);
+    
+    let currentDate = moment(startDate);
+    let irrigationCounter = 0;
+    
+    while (currentDate.isBefore(endDate)) {
+      const daysSinceStart = currentDate.diff(startDate, 'days');
+      const growthStage = this.getGrowthStageAtDate(crop, startDate, currentDate);
+      
+      // Adjust water amount based on growth stage
+      let stageWaterMultiplier = 1.0;
+      switch (growthStage) {
+        case 'Germination':
+          stageWaterMultiplier = 1.2; // More water for germination
+          break;
+        case 'Vegetative':
+        case 'Tillering':
+          stageWaterMultiplier = 1.1; // Increased water for growth
+          break;
+        case 'Flowering':
+        case 'Heading':
+          stageWaterMultiplier = 1.3; // Maximum water for reproductive stage
+          break;
+        case 'Grain Filling':
+          stageWaterMultiplier = 1.1; // Moderate water for grain development
+          break;
+        case 'Maturity':
+          stageWaterMultiplier = 0.7; // Reduced water before harvest
+          break;
+        default:
+          stageWaterMultiplier = 1.0;
+      }
+      
+      // Calculate adjusted water amount
+      const adjustedWaterAmount = Math.round(baseWaterAmount * stageWaterMultiplier);
+      const waterDurationMinutes = Math.round(adjustedWaterAmount / 50); // Assume 50L/min flow rate
+      
+      // Determine irrigation method based on soil conditions
+      let irrigationMethod = 'Surface irrigation recommended';
+      const soilMoisture = satelliteData.soilMoisture.percentage;
+      if (soilMoisture < 20) {
+        irrigationMethod = 'Deep irrigation required - use drip or soaker hoses';
+      } else if (soilMoisture > 70) {
+        irrigationMethod = 'Light irrigation only - avoid overwatering';
+      }
+      
+      schedule.push({
+        date: currentDate.format('YYYY-MM-DD'),
+        amount: adjustedWaterAmount,
+        unit: 'liters',
+        method: irrigationMethod,
+        duration: waterDurationMinutes,
+        timing: 'Early morning (6-8 AM) or evening (6-8 PM)',
+        stage: growthStage,
+        soilMoistureData: {
+          currentLevel: soilMoisture,
+          source: satelliteData.soilMoisture.source,
+          targetLevel: crop.requirements?.soilMoisture?.optimal || 50
+        },
+        notes: this.generateIrrigationNotes(soilMoisture, growthStage, satelliteData)
+      });
+      
+      irrigationCounter++;
+      currentDate.add(irrigationFrequency, 'days');
+    }
+    
+    console.log(`✅ Generated ${schedule.length} irrigation events using live soil data`);
+    return schedule;
+  }
+
+  /**
+   * Generate contextual irrigation notes based on live soil data
+   * @param {number} soilMoisture 
+   * @param {string} growthStage 
+   * @param {Object} satelliteData 
+   * @returns {string} Irrigation notes
+   */
+  generateIrrigationNotes(soilMoisture, growthStage, satelliteData) {
+    const notes = [];
+    const source = satelliteData.soilMoisture.source;
+    
+    // Soil moisture status notes
+    if (soilMoisture < 20) {
+      notes.push(`CRITICAL: Very low soil moisture (${soilMoisture}%) detected by ${source}`);
+      notes.push('Monitor plants for wilting symptoms');
+    } else if (soilMoisture < 30) {
+      notes.push(`LOW: Soil moisture (${soilMoisture}%) below optimal range`);
+    } else if (soilMoisture > 80) {
+      notes.push(`HIGH: Risk of waterlogging (${soilMoisture}%) - ensure proper drainage`);
+    }
+    
+    // Growth stage specific notes
+    if (growthStage === 'Germination') {
+      notes.push('Keep soil consistently moist for seed germination');
+    } else if (growthStage === 'Flowering' || growthStage === 'Heading') {
+      notes.push('Critical water period - do not allow water stress');
+    } else if (growthStage === 'Maturity') {
+      notes.push('Reduce irrigation to promote grain drying');
+    }
+    
+    // Data source credibility note
+    if (satelliteData.soilMoisture.confidence > 0.9) {
+      notes.push(`High-confidence soil data from ${source}`);
+    } else if (satelliteData.soilMoisture.confidence < 0.7) {
+      notes.push(`Monitor actual soil conditions - ${source} data has lower confidence`);
+    }
+    
+    return notes.join('. ');
   }
 
   calculateExpectedYield(crop, area, satelliteData) {
