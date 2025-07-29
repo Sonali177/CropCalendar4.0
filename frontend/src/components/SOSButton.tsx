@@ -16,7 +16,9 @@ import {
   AlertTitle,
   CircularProgress,
   useTheme,
-  useMediaQuery
+  useMediaQuery,
+  Fab,
+  Tooltip
 } from '@mui/material';
 import {
   WeatherCloudyIcon,
@@ -149,46 +151,45 @@ const SOSButton: React.FC<SOSButtonProps> = ({ onEmergencySubmit }) => {
 
   return (
     <>
-      {/* SOS Button */}
-      <Button
-        variant="contained"
-        startIcon={<EmergencyIcon />}
-        onClick={() => setOpen(true)}
-        sx={{
-          bgcolor: '#D32F2F',
-          color: 'white',
-          px: { xs: 3, md: 4 },
-          py: { xs: 1.5, md: 2 },
-          fontSize: { xs: '0.9rem', md: '1rem' },
-          fontWeight: 600,
-          borderRadius: 3,
-          boxShadow: '0 6px 20px rgba(211, 47, 47, 0.4)',
-          border: '2px solid rgba(255, 255, 255, 0.2)',
-          position: 'relative',
-          overflow: 'hidden',
-          '&:hover': {
-            bgcolor: '#B71C1C',
-            transform: 'translateY(-2px)',
-            boxShadow: '0 8px 25px rgba(211, 47, 47, 0.5)',
-          },
-          '&:before': {
-            content: '""',
-            position: 'absolute',
-            top: 0,
-            left: '-100%',
-            width: '100%',
-            height: '100%',
-            background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent)',
-            animation: 'shimmer 3s infinite'
-          },
-          '@keyframes shimmer': {
-            '0%': { left: '-100%' },
-            '100%': { left: '100%' }
-          }
-        }}
-      >
-        🚨 Emergency SOS
-      </Button>
+      {/* SOS FAB - Fixed Position Bottom Right */}
+      <Tooltip title="Emergency SOS" placement="left" arrow>
+        <Fab
+          color="error"
+          onClick={() => setOpen(true)}
+          sx={{
+            position: 'fixed',
+            bottom: { xs: 16, sm: 24 },
+            right: { xs: 16, sm: 24 },
+            width: { xs: 56, sm: 64 },
+            height: { xs: 56, sm: 64 },
+            bgcolor: '#D32F2F',
+            color: 'white',
+            fontSize: { xs: '1.5rem', sm: '1.75rem' },
+            zIndex: 1000,
+            boxShadow: '0 6px 20px rgba(211, 47, 47, 0.4)',
+            border: '2px solid rgba(255, 255, 255, 0.1)',
+            '&:hover': {
+              bgcolor: '#B71C1C',
+              transform: 'scale(1.1)',
+              boxShadow: '0 8px 25px rgba(211, 47, 47, 0.6)',
+            },
+            animation: 'pulse 2s infinite',
+            '@keyframes pulse': {
+              '0%': { 
+                boxShadow: '0 6px 20px rgba(211, 47, 47, 0.4)'
+              },
+              '50%': { 
+                boxShadow: '0 6px 20px rgba(211, 47, 47, 0.8), 0 0 0 4px rgba(211, 47, 47, 0.3)'
+              },
+              '100%': { 
+                boxShadow: '0 6px 20px rgba(211, 47, 47, 0.4)'
+              }
+            }
+          }}
+        >
+          <EmergencyIcon sx={{ fontSize: { xs: 28, sm: 32 } }} />
+        </Fab>
+      </Tooltip>
 
       {/* Emergency Selection Dialog */}
       <Dialog

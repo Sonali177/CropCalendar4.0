@@ -22,7 +22,7 @@ const sustainablePracticesData = {
           'Set up drip emitters and timers',
           'Test system and adjust flow rates'
         ],
-        estimatedCost: { min: 125, max: 500, unit: 'USD per acre' }, // Adjusted for Indian market - ₹10,500-42,000 per acre
+        estimatedCost: { min: 125, max: 500, unit: 'INR per acre' }, // Adjusted for Indian market - ₹10,500-42,000 per acre
         timeframe: '2-4 weeks',
         difficulty: 'medium'
       },
@@ -53,7 +53,7 @@ const sustainablePracticesData = {
           'Install filtration system',
           'Connect to irrigation system'
         ],
-        estimatedCost: { min: 60, max: 375, unit: 'USD per 1000 gallons' }, // Adjusted for Indian market - ₹5,000-31,500 per 1000 gallons
+        estimatedCost: { min: 60, max: 375, unit: 'INR per 1000 litres' }, // Adjusted for Indian market - ₹5,000-31,500 per 1000 litres
         timeframe: '1-3 weeks',
         difficulty: 'easy'
       },
@@ -88,7 +88,7 @@ const sustainablePracticesData = {
           'Monitor growth and manage as needed',
           'Terminate before next main crop planting'
         ],
-        estimatedCost: { min: 12, max: 40, unit: 'USD per acre' }, // Adjusted for Indian market - ₹1,000-3,360 per acre
+        estimatedCost: { min: 12, max: 40, unit: 'INR per acre' }, // Adjusted for Indian market - ₹1,000-3,360 per acre
         timeframe: '3-6 months',
         difficulty: 'easy'
       },
@@ -120,7 +120,7 @@ const sustainablePracticesData = {
           'Turn compost regularly for aeration',
           'Apply finished compost to fields'
         ],
-        estimatedCost: { min: 30, max: 150, unit: 'USD initial setup' }, // Adjusted for Indian market - ₹2,520-12,600 initial setup
+        estimatedCost: { min: 30, max: 150, unit: 'INR initial setup' }, // Adjusted for Indian market - ₹2,520-12,600 initial setup
         timeframe: '3-12 months',
         difficulty: 'medium'
       },
@@ -155,7 +155,7 @@ const sustainablePracticesData = {
           'Reduce pesticide applications',
           'Monitor beneficial insect populations'
         ],
-        estimatedCost: { min: 50, max: 300, unit: 'USD per acre' },
+        estimatedCost: { min: 50, max: 300, unit: 'INR per acre' },
         timeframe: '1-2 seasons',
         difficulty: 'easy'
       },
@@ -186,7 +186,7 @@ const sustainablePracticesData = {
           'Consider market demands and timing',
           'Monitor soil health improvements'
         ],
-        estimatedCost: { min: 0, max: 50, unit: 'USD per acre (planning)' },
+        estimatedCost: { min: 0, max: 50, unit: 'INR per acre (planning)' },
         timeframe: '3-4 years',
         difficulty: 'medium'
       },
@@ -221,7 +221,7 @@ const sustainablePracticesData = {
           'Connect to irrigation pumps',
           'Monitor system performance'
         ],
-        estimatedCost: { min: 600, max: 3000, unit: 'USD per system' }, // Adjusted for Indian market - ₹50,400-2,52,000 per system
+        estimatedCost: { min: 600, max: 3000, unit: 'INR per system' }, // Adjusted for Indian market - ₹50,400-2,52,000 per system
         timeframe: '2-4 weeks',
         difficulty: 'high'
       },
@@ -252,7 +252,7 @@ const sustainablePracticesData = {
           'Program light schedules',
           'Monitor plant response and energy usage'
         ],
-        estimatedCost: { min: 500, max: 3000, unit: 'USD per 1000 sq ft' },
+        estimatedCost: { min: 500, max: 3000, unit: 'INR per 1000 sq ft' },
         timeframe: '1-2 weeks',
         difficulty: 'medium'
       },
@@ -287,7 +287,7 @@ const sustainablePracticesData = {
           'Scale up successful varieties',
           'Monitor long-term performance'
         ],
-        estimatedCost: { min: 10, max: 50, unit: 'USD per acre (seed cost)' },
+        estimatedCost: { min: 10, max: 50, unit: 'INR per acre (seed cost)' },
         timeframe: '1-3 seasons',
         difficulty: 'easy'
       },
@@ -318,7 +318,7 @@ const sustainablePracticesData = {
           'Manage competition between trees and crops',
           'Harvest tree products sustainably'
         ],
-        estimatedCost: { min: 200, max: 1000, unit: 'USD per acre' },
+        estimatedCost: { min: 200, max: 1000, unit: 'INR per acre' },
         timeframe: '3-10 years',
         difficulty: 'high'
       },
@@ -385,19 +385,19 @@ const getCurrencyByLocation = (latitude, longitude) => {
     };
   }
   
-  // Default to USD
+  // Default to INR for Indian agricultural context
   return { 
-    code: 'USD', 
-    symbol: '$', 
-    name: 'US Dollars', 
-    conversionRate: 1,
-    locale: 'en-US'
+    code: 'INR', 
+    symbol: '₹', 
+    name: 'Indian Rupees', 
+    conversionRate: 84, // Current market rate
+    locale: 'en-IN'
   };
 };
 
-// Convert USD costs to local currency
-const convertCurrency = (usdAmount, currency) => {
-  return Math.round(usdAmount * currency.conversionRate);
+// Convert INR costs to local currency
+const convertCurrency = (inrAmount, currency) => {
+  return Math.round(inrAmount * currency.conversionRate);
 };
 
 // Soil type estimation based on location (mock implementation)
@@ -451,12 +451,12 @@ const sustainablePracticesService = {
         practiceTypeMatch = practiceTypes.includes(practice.category);
       }
       
-      // Check budget constraints if specified (convert budget to USD for comparison)
+      // Check budget constraints if specified (convert budget to INR for comparison)
       let budgetMatch = true;
       if (budget) {
-        const budgetInUSD = budget / currency.conversionRate;
+        const budgetInINR = budget / currency.conversionRate;
         const maxCost = practice.implementation.estimatedCost.max * landSize;
-        budgetMatch = maxCost <= budgetInUSD;
+        budgetMatch = maxCost <= budgetInINR;
       }
       
       return landSizeMatch && climateMatch && soilMatch && cropMatch && practiceTypeMatch && budgetMatch;
@@ -469,7 +469,7 @@ const sustainablePracticesService = {
       estimatedImplementationCost: {
         min: convertCurrency(practice.implementation.estimatedCost.min * landSize, currency),
         max: convertCurrency(practice.implementation.estimatedCost.max * landSize, currency),
-        unit: practice.implementation.estimatedCost.unit.replace('USD', currency.code).replace('per acre', 'total'),
+        unit: practice.implementation.estimatedCost.unit.replace('INR', currency.code).replace('per acre', 'total'),
         currency: currency
       }
     })).sort((a, b) => b.score - a.score);
@@ -543,7 +543,7 @@ const sustainablePracticesService = {
   // Calculate impact assessment for multiple practices
   async calculateCombinedImpact(practiceIds, landSize, location = null) {
     const practices = [];
-    let currency = { code: 'USD', symbol: '$', conversionRate: 1 };
+    let currency = { code: 'INR', symbol: '₹', conversionRate: 84 };
     
     // Use location-based currency if location is provided
     if (location) {
@@ -558,13 +558,13 @@ const sustainablePracticesService = {
       });
     });
     
-    const minCostUSD = practices.reduce((sum, p) => sum + (p.implementation.estimatedCost.min * landSize), 0);
-    const maxCostUSD = practices.reduce((sum, p) => sum + (p.implementation.estimatedCost.max * landSize), 0);
+    const minCostINR = practices.reduce((sum, p) => sum + (p.implementation.estimatedCost.min * landSize), 0);
+    const maxCostINR = practices.reduce((sum, p) => sum + (p.implementation.estimatedCost.max * landSize), 0);
     
     return {
       combinedCost: {
-        min: convertCurrency(minCostUSD, currency),
-        max: convertCurrency(maxCostUSD, currency),
+        min: convertCurrency(minCostINR, currency),
+        max: convertCurrency(maxCostINR, currency),
         unit: `${currency.code} total`,
         currency: currency
       },
@@ -669,7 +669,7 @@ const sustainablePracticesService = {
 
   getCostBreakdown(practice, location = null) {
     const baseCost = practice.implementation.estimatedCost;
-    let currency = { code: 'USD', symbol: '$', conversionRate: 1 };
+    let currency = { code: 'INR', symbol: '₹', conversionRate: 1 };
     
     // Use location-based currency if location is provided
     if (location) {
@@ -680,7 +680,7 @@ const sustainablePracticesService = {
       materials: `${currency.symbol}${convertCurrency(baseCost.min * 0.6, currency)}-${currency.symbol}${convertCurrency(baseCost.max * 0.6, currency)}`,
       labor: `${currency.symbol}${convertCurrency(baseCost.min * 0.3, currency)}-${currency.symbol}${convertCurrency(baseCost.max * 0.3, currency)}`,
       equipment: `${currency.symbol}${convertCurrency(baseCost.min * 0.1, currency)}-${currency.symbol}${convertCurrency(baseCost.max * 0.1, currency)}`,
-      unit: baseCost.unit.replace('USD', currency.code),
+      unit: baseCost.unit.replace('INR', currency.code),
       currency: currency,
       paybackPeriod: this.estimatePaybackPeriod(practice)
     };
@@ -1102,7 +1102,7 @@ const sustainablePracticesService = {
     }
     
     // Currency-specific insight
-    if (currency.code !== 'USD') {
+    if (currency.code !== 'INR') {
       insights.push(`Cost estimates provided in local currency (${currency.name}) for better planning`);
     }
     
@@ -1345,7 +1345,7 @@ Please provide practical, location-specific sustainable agriculture advice that 
             implementation: {
               difficulty: 'medium',
               timeframe: 'To be determined',
-              estimatedCost: { min: 0, max: 0, unit: 'USD' }
+              estimatedCost: { min: 0, max: 0, unit: 'INR' }
             }
           });
         }

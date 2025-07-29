@@ -706,3 +706,250 @@ export class GovernmentSchemesAPI {
     }
   }
 }
+
+/**
+ * Mandi Data API - Indian Government Market Data
+ */
+export class MandiDataAPI {
+  /**
+   * Get mandi prices for specific commodity
+   */
+  static async getMandiPrices(commodity: string, state?: string, district?: string): Promise<any> {
+    try {
+      const params = new URLSearchParams();
+      if (state) params.append('state', state);
+      if (district) params.append('district', district);
+      
+      const queryString = params.toString();
+      const url = `/api/mandi-data/prices/${commodity}${queryString ? `?${queryString}` : ''}`;
+      
+      const response = await apiClient.get(url);
+      return response.data;
+    } catch (error: any) {
+      if (error.response?.data?.message) {
+        throw new Error(error.response.data.message);
+      }
+      throw new Error('Failed to fetch mandi prices');
+    }
+  }
+
+  /**
+   * Get market trends for commodity
+   */
+  static async getMarketTrends(commodity: string, state?: string, days: number = 30): Promise<any> {
+    try {
+      const params = new URLSearchParams();
+      if (state) params.append('state', state);
+      params.append('days', days.toString());
+      
+      const response = await apiClient.get(`/api/mandi-data/trends/${commodity}?${params.toString()}`);
+      return response.data;
+    } catch (error: any) {
+      if (error.response?.data?.message) {
+        throw new Error(error.response.data.message);
+      }
+      throw new Error('Failed to fetch market trends');
+    }
+  }
+
+  /**
+   * Get nearby mandis for location
+   */
+  static async getNearbyMandis(latitude: number, longitude: number, radius: number = 50): Promise<any> {
+    try {
+      const response = await apiClient.get('/api/mandi-data/nearby', {
+        params: { latitude, longitude, radius }
+      });
+      // Return the data array from the nested structure
+      return response.data.data?.data || [];
+    } catch (error: any) {
+      if (error.response?.data?.message) {
+        throw new Error(error.response.data.message);
+      }
+      throw new Error('Failed to fetch nearby mandis');
+    }
+  }
+
+  /**
+   * Get supported commodities
+   */
+  static async getSupportedCommodities(): Promise<any> {
+    try {
+      const response = await apiClient.get('/api/mandi-data/commodities');
+      // Return the data array from the response
+      return response.data.data || [];
+    } catch (error: any) {
+      if (error.response?.data?.message) {
+        throw new Error(error.response.data.message);
+      }
+      throw new Error('Failed to fetch commodities');
+    }
+  }
+
+  /**
+   * Get mandi data by location (latitude/longitude)
+   */
+  static async getMandiDataByLocation(latitude: number, longitude: number, commodity: string = 'wheat'): Promise<any> {
+    try {
+      const response = await apiClient.get('/api/mandi-data/location', {
+        params: { latitude, longitude, commodity }
+      });
+      return response.data;
+    } catch (error: any) {
+      if (error.response?.data?.message) {
+        throw new Error(error.response.data.message);
+      }
+      throw new Error('Failed to fetch location-based mandi data');
+    }
+  }
+}
+
+/**
+ * Debt Counseling API methods
+ */
+class DebtCounselingAPI {
+  /**
+   * Analyze debt profile and get comprehensive recommendations
+   */
+  static async analyzeDebtProfile(farmerId: string, debtData: DebtData): Promise<DebtAnalysisResponse> {
+    try {
+      const response = await apiClient.post('/api/debt-counseling/analyze', {
+        farmerId,
+        debtData
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error('Error analyzing debt profile:', error);
+      if (error.response?.data?.message) {
+        throw new Error(error.response.data.message);
+      }
+      throw new Error('Failed to analyze debt profile');
+    }
+  }
+
+  /**
+   * Get counseling resources by location
+   */
+  static async getCounselingResources(location: LocationData): Promise<CounselingResourcesResponse> {
+    try {
+      const response = await apiClient.get('/api/debt-counseling/resources', {
+        params: location
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error('Error fetching counseling resources:', error);
+      if (error.response?.data?.message) {
+        throw new Error(error.response.data.message);
+      }
+      throw new Error('Failed to fetch counseling resources');
+    }
+  }
+
+  /**
+   * Generate personalized budget template
+   */
+  static async generateBudgetTemplate(debtData: DebtData): Promise<BudgetTemplateResponse> {
+    try {
+      const response = await apiClient.post('/api/debt-counseling/budget-template', {
+        debtData
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error('Error generating budget template:', error);
+      if (error.response?.data?.message) {
+        throw new Error(error.response.data.message);
+      }
+      throw new Error('Failed to generate budget template');
+    }
+  }
+
+  /**
+   * Check scheme eligibility
+   */
+  static async checkSchemeEligibility(debtData: DebtData): Promise<SchemeEligibilityResponse> {
+    try {
+      const response = await apiClient.post('/api/debt-counseling/check-schemes', {
+        debtData
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error('Error checking scheme eligibility:', error);
+      if (error.response?.data?.message) {
+        throw new Error(error.response.data.message);
+      }
+      throw new Error('Failed to check scheme eligibility');
+    }
+  }
+
+  /**
+   * Get current interest rates
+   */
+  static async getCurrentInterestRates(): Promise<InterestRatesResponse> {
+    try {
+      const response = await apiClient.get('/api/debt-counseling/interest-rates');
+      return response.data;
+    } catch (error: any) {
+      console.error('Error fetching interest rates:', error);
+      if (error.response?.data?.message) {
+        throw new Error(error.response.data.message);
+      }
+      throw new Error('Failed to fetch interest rates');
+    }
+  }
+
+  /**
+   * Get agricultural market indicators
+   */
+  static async getMarketIndicators(): Promise<MarketIndicatorsResponse> {
+    try {
+      const response = await apiClient.get('/api/debt-counseling/market-indicators');
+      return response.data;
+    } catch (error: any) {
+      console.error('Error fetching market indicators:', error);
+      if (error.response?.data?.message) {
+        throw new Error(error.response.data.message);
+      }
+      throw new Error('Failed to fetch market indicators');
+    }
+  }
+
+  /**
+   * Quick debt health check
+   */
+  static async quickHealthCheck(quickData: QuickCheckData): Promise<QuickCheckResponse> {
+    try {
+      const response = await apiClient.post('/api/debt-counseling/quick-check', quickData);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error in quick health check:', error);
+      if (error.response?.data?.message) {
+        throw new Error(error.response.data.message);
+      }
+      throw new Error('Failed to perform quick health check');
+    }
+  }
+
+  /**
+   * Get health monitoring data
+   */
+  static async getHealthMonitoring(farmerId: string): Promise<HealthMonitoringResponse> {
+    try {
+      const response = await apiClient.get(`/api/debt-counseling/health-monitor/${farmerId}`);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error fetching health monitoring:', error);
+      if (error.response?.data?.message) {
+        throw new Error(error.response.data.message);
+      }
+      throw new Error('Failed to fetch health monitoring data');
+    }
+  }
+}
+
+// Export consolidated API object
+export const api = {
+  cropCalendar: CropCalendarAPI,
+  mandiData: MandiDataAPI,
+  governmentSchemes: GovernmentSchemesAPI,
+  debtCounseling: DebtCounselingAPI
+};

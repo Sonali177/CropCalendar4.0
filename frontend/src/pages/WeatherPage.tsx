@@ -21,7 +21,9 @@ import {
   DialogContent,
   DialogActions,
   Autocomplete,
-  Fab
+  Fab,
+  useTheme,
+  useMediaQuery
 } from '@mui/material';
 import {
   CalendarToday,
@@ -98,7 +100,7 @@ function TabPanel(props: TabPanelProps) {
       {...other}
     >
       {value === index && (
-        <Box sx={{ p: 3 }}>
+        <Box sx={{ p: { xs: 1.5, sm: 2, md: 3 } }}>
           {children}
         </Box>
       )}
@@ -107,6 +109,12 @@ function TabPanel(props: TabPanelProps) {
 }
 
 const WeatherPage: React.FC = () => {
+  // Responsive design hooks
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const isTablet = useMediaQuery(theme.breakpoints.down('lg'));
+  const isSmallMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
   const [weatherData, setWeatherData] = useState<WeatherData>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -279,8 +287,8 @@ const WeatherPage: React.FC = () => {
           rgba(33, 150, 243, 0.9) 50%, 
           rgba(21, 101, 192, 0.95) 100%)`,
         color: '#ffffff',
-        mb: 3,
-        borderRadius: 4,
+        mb: { xs: 2, sm: 3 },
+        borderRadius: { xs: 2, sm: 3, md: 4 },
         boxShadow: '0 8px 32px rgba(33, 150, 243, 0.3)',
         position: 'relative',
         overflow: 'hidden',
@@ -296,48 +304,67 @@ const WeatherPage: React.FC = () => {
           pointerEvents: 'none'
         }
       }}>
-                <CardContent sx={{ p: 4, position: 'relative', zIndex: 1 }}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 4 }}>
-            <Box sx={{ flex: 1 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
-                <LocationIcon className="weather-icon-white" sx={{ fontSize: 24, opacity: 0.9 }} />
-                <Typography variant="h5" className="weather-current-text" sx={{ 
-                  fontWeight: 700,
-                  textShadow: '0 2px 4px rgba(0,0,0,0.3)'
-                }}>
-                  {current.location?.name || location.name || 'Unknown Location'}
-                </Typography>
-                {current.location?.country && (
+        <CardContent sx={{ p: { xs: 2, sm: 3, md: 4 }, position: 'relative', zIndex: 1 }}>
+          <Box sx={{ 
+            display: 'flex', 
+            flexDirection: { xs: 'column', sm: 'row' },
+            justifyContent: 'space-between', 
+            alignItems: { xs: 'flex-start', sm: 'flex-start' }, 
+            mb: { xs: 2, sm: 3, md: 4 },
+            gap: { xs: 2, sm: 0 }
+          }}>
+            <Box sx={{ flex: 1, width: { xs: '100%', sm: 'auto' } }}>
+              <Box sx={{ 
+                display: 'flex', 
+                flexDirection: { xs: 'column', sm: 'row' },
+                alignItems: { xs: 'flex-start', sm: 'center' }, 
+                gap: { xs: 1, sm: 2 }, 
+                mb: { xs: 1.5, sm: 2 },
+                flexWrap: 'wrap'
+              }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <LocationIcon className="weather-icon-white" sx={{ fontSize: { xs: 20, sm: 24 }, opacity: 0.9 }} />
+                  <Typography variant={isMobile ? 'h6' : 'h5'} className="weather-current-text" sx={{ 
+                    fontWeight: 700,
+                    textShadow: '0 2px 4px rgba(0,0,0,0.3)',
+                    fontSize: { xs: '1.125rem', sm: '1.5rem' }
+                  }}>
+                    {current.location?.name || location.name || 'Unknown Location'}
+                  </Typography>
+                </Box>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                  {current.location?.country && (
+                    <Chip 
+                      className="weather-chip"
+                      label={current.location.country}
+                      size="small"
+                      sx={{
+                        bgcolor: 'rgba(255,255,255,0.2)',
+                        color: 'white',
+                        fontSize: { xs: '0.6875rem', sm: '0.75rem' },
+                        fontWeight: 600,
+                        backdropFilter: 'blur(10px)',
+                        border: '1px solid rgba(255,255,255,0.3)'
+                      }}
+                    />
+                  )}
                   <Chip 
-                    className="weather-chip"
-                    label={current.location.country}
-                    size="small"
+                    label="LIVE" 
+                    size="small" 
                     sx={{
-                      bgcolor: 'rgba(255,255,255,0.2)',
+                      bgcolor: '#4CAF50',
                       color: 'white',
-                      fontSize: '0.75rem',
-                      fontWeight: 600,
-                      backdropFilter: 'blur(10px)',
-                      border: '1px solid rgba(255,255,255,0.3)'
+                      fontSize: { xs: '0.625rem', sm: '0.7rem' },
+                      fontWeight: 700,
+                      animation: 'pulse 2s infinite',
+                      '@keyframes pulse': {
+                        '0%': { opacity: 1 },
+                        '50%': { opacity: 0.7 },
+                        '100%': { opacity: 1 }
+                      }
                     }}
                   />
-                )}
-                <Chip 
-                  label="LIVE" 
-                  size="small" 
-                  sx={{
-                    bgcolor: '#4CAF50',
-                    color: 'white',
-                    fontSize: '0.7rem',
-                    fontWeight: 700,
-                    animation: 'pulse 2s infinite',
-                    '@keyframes pulse': {
-                      '0%': { opacity: 1 },
-                      '50%': { opacity: 0.7 },
-                      '100%': { opacity: 1 }
-                    }
-                  }}
-                />
+                </Box>
               </Box>
               
               <Typography variant="body2" className="weather-current-text" sx={{ 
@@ -345,37 +372,46 @@ const WeatherPage: React.FC = () => {
                 mb: 1,
                 display: 'flex',
                 alignItems: 'center',
-                gap: 1
+                gap: 1,
+                fontSize: { xs: '0.75rem', sm: '0.875rem' }
               }}>
                 🌍 {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)}
               </Typography>
               
               <Typography variant="body2" className="weather-current-text" sx={{ 
                 opacity: 0.8, 
-                mb: 3,
+                mb: { xs: 2, sm: 3 },
                 display: 'flex',
                 alignItems: 'center',
-                gap: 1
+                gap: 1,
+                fontSize: { xs: '0.75rem', sm: '0.875rem' }
               }}>
                 ⏰ Last updated: {new Date(current.lastUpdated).toLocaleTimeString()}
               </Typography>
               
               {/* Main Weather Display */}
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, mb: 3 }}>
+              <Box sx={{ 
+                display: 'flex', 
+                flexDirection: { xs: 'column', sm: 'row' },
+                alignItems: 'center', 
+                gap: { xs: 2, sm: 3 }, 
+                mb: { xs: 2, sm: 3 },
+                textAlign: { xs: 'center', sm: 'left' }
+              }}>
                 <Box sx={{ 
                   position: 'relative',
                   '& .weather-icon': {
                     filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3))',
-                    transform: 'scale(1.2)'
+                    transform: { xs: 'scale(1)', sm: 'scale(1.2)' }
                   }
                 }}>
                   {getWeatherIcon(current.weather?.icon || '01d', 'large')}
                 </Box>
                 <Box>
-                  <Typography variant="h2" className="weather-current-text" sx={{ 
+                  <Typography variant={isMobile ? 'h3' : 'h2'} className="weather-current-text" sx={{ 
                     fontWeight: 800, 
                     lineHeight: 1,
-                    fontSize: { xs: '3rem', sm: '4rem', md: '5rem' },
+                    fontSize: { xs: '2.5rem', sm: '3.5rem', md: '4rem', lg: '5rem' },
                     textShadow: '0 4px 8px rgba(0,0,0,0.3)',
                     background: 'linear-gradient(45deg, #ffffff 30%, #e3f2fd 90%)',
                     backgroundClip: 'text',
@@ -384,12 +420,13 @@ const WeatherPage: React.FC = () => {
                   }}>
                     {formatTemperature(current.current?.temperature || 0)}
                   </Typography>
-                  <Typography variant="h6" className="weather-current-text" sx={{ 
+                  <Typography variant={isMobile ? 'body1' : 'h6'} className="weather-current-text" sx={{ 
                     opacity: 0.9, 
                     textTransform: 'capitalize',
                     fontWeight: 500,
-                    mt: 1,
-                    textShadow: '0 2px 4px rgba(0,0,0,0.3)'
+                    mt: { xs: 0.5, sm: 1 },
+                    textShadow: '0 2px 4px rgba(0,0,0,0.3)',
+                    fontSize: { xs: '1rem', sm: '1.25rem' }
                   }}>
                     {current.weather?.description || current.weather?.main || 'Loading...'}
                   </Typography>
@@ -440,13 +477,13 @@ const WeatherPage: React.FC = () => {
           {/* Enhanced Weather Stats Grid */}
           <Box sx={{ 
             display: 'grid', 
-            gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(4, 1fr)' }, 
-            gap: 3, 
-            mb: 4 
+            gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)', md: 'repeat(4, 1fr)' }, 
+            gap: { xs: 2, sm: 2.5, md: 3 }, 
+            mb: { xs: 3, sm: 4 }
           }}>
             <Box sx={{ 
               textAlign: 'center',
-              p: 2,
+              p: { xs: 1.5, sm: 2 },
               borderRadius: 2,
               bgcolor: 'rgba(255,255,255,0.1)',
               backdropFilter: 'blur(10px)',
@@ -457,8 +494,13 @@ const WeatherPage: React.FC = () => {
                 transform: 'translateY(-2px)'
               }
             }}>
-              <TemperatureIcon sx={{ fontSize: 28, mb: 1, opacity: 0.9, color: '#FF7043' }} />
-              <Typography variant="body2" sx={{ opacity: 0.8, fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: 600 }}>
+              <TemperatureIcon sx={{ fontSize: { xs: 24, sm: 28 }, mb: 1, opacity: 0.9, color: '#FF7043' }} />
+              <Typography variant="body2" sx={{ 
+                opacity: 0.8, 
+                fontSize: { xs: '0.6875rem', sm: '0.75rem' }, 
+                textTransform: 'uppercase', 
+                fontWeight: 600 
+              }}>
                 Feels Like
               </Typography>
               <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1.1rem' }}>
@@ -636,19 +678,34 @@ const WeatherPage: React.FC = () => {
     const forecastData = weatherData.forecast.forecast.slice(0, days);
 
     return (
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)', lg: 'repeat(4, 1fr)', xl: 'repeat(5, 1fr)' }, gap: 2 }}>
+      <Box sx={{ 
+        display: 'grid', 
+        gridTemplateColumns: { 
+          xs: '1fr', 
+          sm: 'repeat(2, 1fr)', 
+          md: 'repeat(3, 1fr)', 
+          lg: 'repeat(4, 1fr)', 
+          xl: 'repeat(5, 1fr)' 
+        }, 
+        gap: { xs: 1.5, sm: 2 } 
+      }}>
         {forecastData.map((day: any, index: number) => (
           <Card key={day.date} sx={{ 
             height: '100%',
-            borderRadius: 2,
+            borderRadius: { xs: 1.5, sm: 2 },
             transition: 'all 0.3s ease',
             '&:hover': {
               transform: 'translateY(-4px)',
               boxShadow: '0 8px 25px rgba(0,0,0,0.15)'
             }
           }}>
-            <CardContent sx={{ p: 2.5 }}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1, color: 'primary.main' }}>
+            <CardContent sx={{ p: { xs: 1.5, sm: 2.5 } }}>
+              <Typography variant="subtitle2" sx={{ 
+                fontWeight: 600, 
+                mb: 1, 
+                color: 'primary.main',
+                fontSize: { xs: '0.75rem', sm: '0.875rem' }
+              }}>
                 {index === 0 ? 'Today' : new Date(day.date).toLocaleDateString('en-US', { 
                   weekday: 'short', 
                   month: 'short', 
@@ -656,25 +713,43 @@ const WeatherPage: React.FC = () => {
                 })}
               </Typography>
               
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 2 }}>
-                {getWeatherIcon(day.weather?.icon || '01d', 'medium')}
+              <Box sx={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                justifyContent: 'center', 
+                mb: { xs: 1.5, sm: 2 } 
+              }}>
+                {getWeatherIcon(day.weather?.icon || '01d', isMobile ? 'small' : 'medium')}
               </Box>
               
               <Typography variant="caption" sx={{ 
                 display: 'block', 
                 textAlign: 'center', 
-                mb: 2, 
+                mb: { xs: 1.5, sm: 2 }, 
                 textTransform: 'capitalize',
-                color: 'text.secondary' 
+                color: 'text.secondary',
+                fontSize: { xs: '0.6875rem', sm: '0.75rem' }
               }}>
                 {day.weather?.description || 'Clear'}
               </Typography>
               
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <Typography variant="h6" sx={{ fontWeight: 700, color: 'error.main' }}>
+              <Box sx={{ 
+                display: 'flex', 
+                justifyContent: 'space-between', 
+                alignItems: 'center', 
+                mb: { xs: 1.5, sm: 2 } 
+              }}>
+                <Typography variant={isMobile ? 'subtitle1' : 'h6'} sx={{ 
+                  fontWeight: 700, 
+                  color: 'error.main',
+                  fontSize: { xs: '1rem', sm: '1.25rem' }
+                }}>
                   {formatTemperature(day.temperature?.max || 0)}
                 </Typography>
-                <Typography variant="body2" sx={{ color: 'primary.main' }}>
+                <Typography variant="body2" sx={{ 
+                  color: 'primary.main',
+                  fontSize: { xs: '0.8125rem', sm: '0.875rem' }
+                }}>
                   {formatTemperature(day.temperature?.min || 0)}
                 </Typography>
               </Box>
@@ -756,60 +831,103 @@ const WeatherPage: React.FC = () => {
   return (
     <WeatherThemeProvider>
       <Container maxWidth="lg" sx={{ 
-        py: 4, 
+        py: { xs: 2, sm: 3, md: 4 }, 
+        px: { xs: 1, sm: 2, md: 3 },
         background: weatherStyles.backgroundGradients.default,
         minHeight: '100vh',
         borderRadius: 0,
       }}>
         {/* Header with Location Controls */}
-        <Box sx={{ mb: 4 }}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 3 }}>
+        <Box sx={{ mb: { xs: 2, sm: 3, md: 4 } }}>
+          <Box sx={{ 
+            display: 'flex', 
+            flexDirection: { xs: 'column', sm: 'row' },
+            justifyContent: 'space-between', 
+            alignItems: { xs: 'flex-start', sm: 'flex-start' }, 
+            mb: { xs: 2, sm: 3 },
+            gap: { xs: 2, sm: 0 }
+          }}>
             <Box>
-              <Typography variant="h3" className="weather-title" sx={{ fontWeight: 700, mb: 1, color: '#ffffff' }}>
+              <Typography variant={isMobile ? 'h4' : 'h3'} className="weather-title" sx={{ 
+                fontWeight: 700, 
+                mb: 1, 
+                color: '#ffffff',
+                fontSize: { xs: '1.75rem', sm: '2.125rem', md: '3rem' }
+              }}>
                 🌤️ Weather Overview
               </Typography>
-              <Typography variant="h6" className="weather-current-text" sx={{ color: 'rgba(255,255,255,0.9)', fontWeight: 400, mb: 2 }}>
+              <Typography variant={isMobile ? 'body1' : 'h6'} className="weather-current-text" sx={{ 
+                color: 'rgba(255,255,255,0.9)', 
+                fontWeight: 400, 
+                mb: { xs: 1.5, sm: 2 },
+                fontSize: { xs: '0.875rem', sm: '1rem', md: '1.25rem' }
+              }}>
                 Real-time weather conditions and multi-day forecasts
               </Typography>
               
               {/* Current Location Display */}
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-                <LocationIcon className="weather-icon-white" sx={{ fontSize: 20 }} />
-              <Typography variant="body1" sx={{ fontWeight: 600, color: 'primary.dark' }}>
-                {location.name || 'Unknown Location'}
-                {location.country && `, ${location.country}`}
-              </Typography>
-              <Chip 
-                label={`${location.latitude.toFixed(4)}, ${location.longitude.toFixed(4)}`}
-                size="small"
-                variant="outlined"
-                sx={{ ml: 1 }}
-              />
-              <IconButton 
-                onClick={handleLocationDialogOpen}
-                size="small"
-                sx={{ 
-                  bgcolor: 'primary.main', 
-                  color: 'white',
-                  ml: 1,
-                  '&:hover': { bgcolor: 'primary.dark' }
-                }}
-              >
-                <Edit sx={{ fontSize: 16 }} />
-              </IconButton>
-            </Box>
+              <Box sx={{ 
+                display: 'flex', 
+                flexDirection: { xs: 'column', sm: 'row' },
+                alignItems: { xs: 'flex-start', sm: 'center' }, 
+                gap: { xs: 1, sm: 1 }, 
+                mb: { xs: 1.5, sm: 2 },
+                flexWrap: 'wrap'
+              }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <LocationIcon className="weather-icon-white" sx={{ fontSize: { xs: 18, sm: 20 } }} />
+                  <Typography variant="body1" sx={{ 
+                    fontWeight: 600, 
+                    color: 'primary.dark',
+                    fontSize: { xs: '0.875rem', sm: '1rem' }
+                  }}>
+                    {location.name || 'Unknown Location'}
+                    {location.country && `, ${location.country}`}
+                  </Typography>
+                </Box>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                  <Chip 
+                    label={`${location.latitude.toFixed(4)}, ${location.longitude.toFixed(4)}`}
+                    size="small"
+                    variant="outlined"
+                    sx={{ fontSize: { xs: '0.75rem', sm: '0.8125rem' } }}
+                  />
+                  <IconButton 
+                    onClick={handleLocationDialogOpen}
+                    size="small"
+                    sx={{ 
+                      bgcolor: 'primary.main', 
+                      color: 'white',
+                      '&:hover': { bgcolor: 'primary.dark' }
+                    }}
+                  >
+                    <Edit sx={{ fontSize: { xs: 14, sm: 16 } }} />
+                  </IconButton>
+                </Box>
+              </Box>
           </Box>
           
           {/* Location Action Buttons */}
-          <Stack direction="row" spacing={1}>
+          <Stack 
+            direction={{ xs: 'column', sm: 'row' }} 
+            spacing={{ xs: 1.5, sm: 1 }}
+            sx={{ width: { xs: '100%', sm: 'auto' } }}
+          >
             <Button
               onClick={getCurrentLocation}
               disabled={gettingLocation}
               variant="outlined"
               className="weather-action"
               startIcon={gettingLocation ? <CircularProgress size={16} /> : <MyLocation className="weather-icon-white" />}
-              size="small"
-              sx={{ borderRadius: 2, borderColor: 'rgba(255,255,255,0.3)', color: '#ffffff' }}
+              size={isMobile ? 'medium' : 'small'}
+              fullWidth={isMobile}
+              sx={{ 
+                borderRadius: 2, 
+                borderColor: 'rgba(255,255,255,0.3)', 
+                color: '#ffffff',
+                fontSize: { xs: '0.875rem', sm: '0.8125rem' },
+                py: { xs: 1, sm: 0.5 }
+              }}
             >
               {gettingLocation ? 'Getting...' : 'Use Current Location'}
             </Button>
@@ -818,8 +936,13 @@ const WeatherPage: React.FC = () => {
               variant="contained"
               className="weather-action"
               startIcon={<SearchIcon className="weather-icon-white" />}
-              size="small"
-              sx={{ borderRadius: 2 }}
+              size={isMobile ? 'medium' : 'small'}
+              fullWidth={isMobile}
+              sx={{ 
+                borderRadius: 2,
+                fontSize: { xs: '0.875rem', sm: '0.8125rem' },
+                py: { xs: 1, sm: 0.5 }
+              }}
             >
               Change Location
             </Button>
@@ -831,46 +954,59 @@ const WeatherPage: React.FC = () => {
       {getCurrentWeatherCard()}
 
       {/* Forecast Tabs */}
-      <Paper className="weather-data-card" sx={{ borderRadius: 3, overflow: 'hidden', boxShadow: weatherStyles.shadows.weatherCard }}>
+      <Paper className="weather-data-card" sx={{ 
+        borderRadius: { xs: 2, sm: 3 }, 
+        overflow: 'hidden', 
+        boxShadow: weatherStyles.shadows.weatherCard 
+      }}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider', bgcolor: 'rgba(33, 150, 243, 0.05)' }}>
           <Tabs 
             value={tabValue} 
             onChange={handleTabChange} 
-            variant="fullWidth"
+            variant={isMobile ? 'fullWidth' : 'fullWidth'}
             className="weather-tabs"
             sx={{
               '& .MuiTab-root': {
                 fontWeight: 600,
                 textTransform: 'none',
-                fontSize: '1rem',
-                py: 2
+                fontSize: { xs: '0.875rem', sm: '1rem' },
+                py: { xs: 1.5, sm: 2 },
+                minHeight: { xs: 48, sm: 'auto' }
               }
             }}
           >
             <Tab 
               className="weather-tab"
-              label="7-Day Forecast" 
-              icon={<CalendarToday className="weather-icon" />} 
+              label={isMobile ? '7-Day' : '7-Day Forecast'} 
+              icon={<CalendarToday className="weather-icon" sx={{ fontSize: { xs: 18, sm: 24 } }} />} 
               iconPosition="start"
             />
             <Tab 
               className="weather-tab"
-              label="15-Day Forecast" 
-              icon={<TrendingUp className="weather-icon" />} 
+              label={isMobile ? '15-Day' : '15-Day Forecast'} 
+              icon={<TrendingUp className="weather-icon" sx={{ fontSize: { xs: 18, sm: 24 } }} />} 
               iconPosition="start"
             />
           </Tabs>
         </Box>
         
         <TabPanel value={tabValue} index={0}>
-          <Typography variant="h6" className="weather-title" sx={{ mb: 3, fontWeight: 600 }}>
+          <Typography variant={isMobile ? 'subtitle1' : 'h6'} className="weather-title" sx={{ 
+            mb: { xs: 2, sm: 3 }, 
+            fontWeight: 600,
+            fontSize: { xs: '1.125rem', sm: '1.25rem' }
+          }}>
             📅 Next 7 Days
           </Typography>
           {getForecastCards(7)}
         </TabPanel>
         
         <TabPanel value={tabValue} index={1}>
-          <Typography variant="h6" className="weather-title" sx={{ mb: 3, fontWeight: 600 }}>
+          <Typography variant={isMobile ? 'subtitle1' : 'h6'} className="weather-title" sx={{ 
+            mb: { xs: 2, sm: 3 }, 
+            fontWeight: 600,
+            fontSize: { xs: '1.125rem', sm: '1.25rem' }
+          }}>
             📈 Extended 15-Day Forecast
           </Typography>
           {getForecastCards(15)}
@@ -878,8 +1014,16 @@ const WeatherPage: React.FC = () => {
       </Paper>
 
       {/* Footer Info */}
-      <Box sx={{ mt: 4, p: 3, bgcolor: 'grey.50', borderRadius: 2 }}>
-        <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center' }}>
+      <Box sx={{ 
+        mt: { xs: 3, sm: 4 }, 
+        p: { xs: 2, sm: 3 }, 
+        bgcolor: 'grey.50', 
+        borderRadius: 2 
+      }}>
+        <Typography variant="body2" color="text.secondary" sx={{ 
+          textAlign: 'center',
+          fontSize: { xs: '0.75rem', sm: '0.875rem' }
+        }}>
           Weather data sourced from OpenWeatherMap API • Updated every hour • 
           Coordinates: {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)}
         </Typography>
@@ -891,6 +1035,13 @@ const WeatherPage: React.FC = () => {
         onClose={handleLocationDialogClose}
         maxWidth="md"
         fullWidth
+        fullScreen={isSmallMobile}
+        sx={{
+          '& .MuiDialog-paper': {
+            m: { xs: 1, sm: 3 },
+            width: { xs: 'calc(100% - 16px)', sm: '100%' }
+          }
+        }}
       >
         <DialogTitle sx={{ pb: 1 }}>
           <Typography variant="h6" sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 1 }}>

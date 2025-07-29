@@ -12,6 +12,8 @@ import SOSEmergencyPage from './pages/SOSEmergencyPage';
 import SustainablePracticesPage from './pages/SustainablePracticesPage';
 import WeatherPage from './pages/WeatherPage';
 import GovernmentSchemesPage from './pages/GovernmentSchemesPage';
+import MandiDataPage from './pages/MandiDataPage';
+import DebtCounselingPage from './pages/DebtCounselingPage';
 import { CropCalendarProvider } from './context/CropCalendarContext';
 import { agriculturalTheme } from './theme/theme';
 
@@ -35,6 +37,8 @@ function App() {
                   <Route path="/sustainable-practices" element={<SustainablePracticesPage />} />
                   <Route path="/weather" element={<WeatherPage />} />
                   <Route path="/government-schemes" element={<GovernmentSchemesPage />} />
+                  <Route path="/mandi-data" element={<MandiDataPage />} />
+                  <Route path="/debt-counseling" element={<DebtCounselingPage />} />
                 </Routes>
               </main>
             </div>

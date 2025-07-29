@@ -47,8 +47,18 @@ const SustainablePracticesPage: React.FC = () => {
   const steps = ['Farm Details', 'Sustainability Assessment', 'Practice Recommendations'];
 
   const cropOptions = [
-    'wheat', 'rice', 'corn', 'soybeans', 'tomatoes', 'potatoes', 
-    'cotton', 'sunflower', 'barley', 'vegetables', 'fruits', 'legumes'
+    { name: 'wheat', emoji: '🌾', category: 'Grains' },
+    { name: 'rice', emoji: '🍚', category: 'Grains' },
+    { name: 'corn', emoji: '🌽', category: 'Grains' },
+    { name: 'soybeans', emoji: '🫘', category: 'Legumes' },
+    { name: 'tomatoes', emoji: '🍅', category: 'Vegetables' },
+    { name: 'potatoes', emoji: '🥔', category: 'Vegetables' },
+    { name: 'cotton', emoji: '☁️', category: 'Fiber' },
+    { name: 'sunflower', emoji: '🌻', category: 'Oilseeds' },
+    { name: 'barley', emoji: '🍺', category: 'Grains' },
+    { name: 'vegetables', emoji: '🥬', category: 'Vegetables' },
+    { name: 'fruits', emoji: '🍎', category: 'Fruits' },
+    { name: 'legumes', emoji: '🌱', category: 'Legumes' }
   ];
 
   useEffect(() => {
@@ -207,40 +217,195 @@ const SustainablePracticesPage: React.FC = () => {
             </Card>
 
             {/* Crop Types */}
-            <Card sx={{ mb: 3 }}>
-              <CardContent>
-                <Typography variant="subtitle1" gutterBottom sx={{ fontWeight: 600 }}>
-                  🌾 Crop Types (Optional)
+            <Card sx={{ 
+              mb: 3,
+              background: 'linear-gradient(135deg, #F8FFF8 0%, #F1F8E9 100%)',
+              border: '2px solid #E8F5E8',
+              borderRadius: 3,
+              boxShadow: '0 4px 20px rgba(76,175,80,0.1)'
+            }}>
+              <CardContent sx={{ p: 3 }}>
+                <Typography 
+                  variant="h6" 
+                  gutterBottom 
+                  sx={{ 
+                    fontWeight: 700,
+                    color: '#2E7D32',
+                    mb: 3,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1
+                  }}
+                >
+                  🌾 Select Your Crops
+                  <Chip 
+                    label="Optional" 
+                    size="small" 
+                    sx={{ 
+                      bgcolor: '#E8F5E8', 
+                      color: '#2E7D32',
+                      fontWeight: 500
+                    }} 
+                  />
                 </Typography>
-                <FormControl fullWidth sx={{ mt: 2 }}>
-                  <InputLabel>Select Crops</InputLabel>
-                  <Select
-                    multiple
-                    value={farmData.cropTypes}
-                    label="Select Crops"
-                    onChange={(e) => setFarmData(prev => ({
-                      ...prev,
-                      cropTypes: typeof e.target.value === 'string' ? [e.target.value] : e.target.value
-                    }))}
-                    renderValue={(selected) => (
-                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                        {selected.map((value) => (
-                          <Chip 
-                            key={value} 
-                            label={value.charAt(0).toUpperCase() + value.slice(1)} 
-                            size="small" 
+                
+                <Typography 
+                  variant="body2" 
+                  color="text.secondary" 
+                  sx={{ mb: 3, lineHeight: 1.6 }}
+                >
+                  Choose the crops you grow to get tailored sustainable farming recommendations.
+                </Typography>
+
+                {/* Crop Selection Grid */}
+                <Box 
+                  sx={{ 
+                    display: 'grid',
+                    gridTemplateColumns: {
+                      xs: 'repeat(2, 1fr)',
+                      sm: 'repeat(3, 1fr)',
+                      md: 'repeat(4, 1fr)',
+                      lg: 'repeat(6, 1fr)'
+                    },
+                    gap: 1.5,
+                    mb: 3
+                  }}
+                >
+                  {cropOptions.map((crop) => {
+                    const isSelected = farmData.cropTypes.includes(crop.name);
+                    return (
+                      <Card
+                        key={crop.name}
+                        onClick={() => {
+                          setFarmData(prev => ({
+                            ...prev,
+                            cropTypes: isSelected 
+                              ? prev.cropTypes.filter(c => c !== crop.name)
+                              : [...prev.cropTypes, crop.name]
+                          }));
+                        }}
+                        sx={{
+                          cursor: 'pointer',
+                          position: 'relative',
+                          minHeight: 90,
+                          background: isSelected 
+                            ? 'linear-gradient(135deg, #E8F5E8 0%, #C8E6C8 100%)'
+                            : 'linear-gradient(135deg, #FFFFFF 0%, #FAFAFA 100%)',
+                          border: isSelected 
+                            ? '2px solid #4CAF50' 
+                            : '2px solid #E0E0E0',
+                          borderRadius: 2,
+                          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                          transform: isSelected ? 'scale(1.02)' : 'scale(1)',
+                          boxShadow: isSelected
+                            ? '0 4px 16px rgba(76,175,80,0.25)'
+                            : '0 2px 8px rgba(0,0,0,0.08)',
+                          '&:hover': {
+                            transform: 'scale(1.05)',
+                            boxShadow: isSelected
+                              ? '0 6px 20px rgba(76,175,80,0.3)'
+                              : '0 4px 12px rgba(0,0,0,0.15)',
+                            borderColor: isSelected ? '#4CAF50' : '#BDBDBD'
+                          }
+                        }}
+                      >
+                        <CardContent 
+                          sx={{ 
+                            p: 1.5, 
+                            textAlign: 'center',
+                            height: '100%',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            '&:last-child': { pb: 1.5 }
+                          }}
+                        >
+                          <Typography 
+                            sx={{ 
+                              fontSize: '2rem',
+                              mb: 0.5,
+                              filter: 'drop-shadow(1px 1px 2px rgba(0,0,0,0.1))',
+                              transition: 'all 0.3s ease',
+                              transform: isSelected ? 'scale(1.1)' : 'scale(1)'
+                            }}
+                          >
+                            {crop.emoji}
+                          </Typography>
+                          
+                          <Typography 
+                            variant="caption"
+                            sx={{ 
+                              fontWeight: isSelected ? 600 : 500,
+                              color: isSelected ? '#2E7D32' : 'text.primary',
+                              fontSize: '0.75rem',
+                              textAlign: 'center',
+                              lineHeight: 1.2,
+                              textTransform: 'capitalize'
+                            }}
+                          >
+                            {crop.name}
+                          </Typography>
+
+                          <Typography 
+                            variant="caption"
+                            sx={{ 
+                              color: 'text.secondary',
+                              fontSize: '0.65rem',
+                              mt: 0.25
+                            }}
+                          >
+                            {crop.category}
+                          </Typography>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </Box>
+
+                {/* Selected Crops Display */}
+                {farmData.cropTypes.length > 0 && (
+                  <Box sx={{ mt: 2 }}>
+                    <Typography 
+                      variant="body2" 
+                      sx={{ 
+                        color: '#2E7D32', 
+                        fontWeight: 600, 
+                        mb: 1 
+                      }}
+                    >
+                      Selected Crops ({farmData.cropTypes.length}):
+                    </Typography>
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                      {farmData.cropTypes.map((cropName) => {
+                        const cropInfo = cropOptions.find(c => c.name === cropName);
+                        return (
+                          <Chip
+                            key={cropName}
+                            label={
+                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                <span>{cropInfo?.emoji}</span>
+                                <span style={{ textTransform: 'capitalize' }}>{cropName}</span>
+                              </Box>
+                            }
+                            onDelete={() => setFarmData(prev => ({
+                              ...prev,
+                              cropTypes: prev.cropTypes.filter(c => c !== cropName)
+                            }))}
+                            sx={{
+                              bgcolor: '#E8F5E8',
+                              color: '#2E7D32',
+                              fontWeight: 500,
+                              '& .MuiChip-deleteIcon': {
+                                color: '#2E7D32'
+                              }
+                            }}
                           />
-                        ))}
-                      </Box>
-                    )}
-                  >
-                    {cropOptions.map((crop) => (
-                      <MenuItem key={crop} value={crop}>
-                        {crop.charAt(0).toUpperCase() + crop.slice(1)}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
+                        );
+                      })}
+                    </Box>
+                  </Box>
+                )}
               </CardContent>
             </Card>
 
@@ -332,7 +497,7 @@ const SustainablePracticesPage: React.FC = () => {
                               sx={{ bgcolor: '#4CAF50', color: 'white', mb: 1 }}
                             />
                             <Typography variant="caption" display="block">
-                              ${practice.implementation.estimatedCost.min}-{practice.implementation.estimatedCost.max} {practice.implementation.estimatedCost.unit}
+                              ₹{practice.implementation.estimatedCost.min}-{practice.implementation.estimatedCost.max} {practice.implementation.estimatedCost.unit}
                             </Typography>
                           </CardContent>
                         </Card>

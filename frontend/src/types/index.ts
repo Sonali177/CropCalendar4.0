@@ -413,3 +413,360 @@ export interface SustainabilityAssessment {
     priority: 'low' | 'medium' | 'high';
   }[];
 }
+
+// ==========================================
+// DEBT COUNSELING MODULE TYPES
+// ==========================================
+
+export interface DebtData {
+  totalDebt: number;
+  monthlyIncome: number;
+  monthlyExpenses: number;
+  farmSize: number;
+  cropIncome: number;
+  state: string;
+  category: string;
+  loans: Loan[];
+}
+
+export interface Loan {
+  id?: string;
+  type: string;
+  bank: string;
+  lender?: string;
+  amount?: number;
+  sanctionedAmount: number;
+  outstandingAmount: number;
+  emi: number;
+  interestRate: number;
+  tenure: number;
+  startDate?: string;
+  maturityDate?: string;
+}
+
+export interface DebtMetrics {
+  totalDebt: number;
+  monthlyIncome: number;
+  monthlyExpenses: number;
+  monthlyDebtService: number;
+  savingsCapacity: number;
+  debtToIncomeRatio: number;
+  debtServiceRatio: number;
+  debtPerAcre: number;
+  cropIncomeRatio: number;
+  financialHealth: number;
+  creditUtilization: number;
+  liquidityRatio: number;
+}
+
+export interface RiskLevel {
+  level: 'HIGH' | 'MEDIUM' | 'LOW';
+  color: string;
+  backgroundColor?: string;
+  description: string;
+  urgency: string;
+  actions: string[];
+}
+
+export interface DebtRecommendation {
+  priority: 'HIGH' | 'MEDIUM' | 'LOW';
+  category: string;
+  title: string;
+  description: string;
+  action: string;
+  icon: string;
+  timeframe: string;
+  savings?: string;
+}
+
+export interface GovernmentScheme {
+  name: string;
+  description: string;
+  eligibility: string;
+  benefit: string;
+  applicationUrl: string;
+  status: 'eligible' | 'conditional' | 'not_eligible' | 'check_eligibility';
+  documents?: string[];
+  applicationSteps?: string[];
+  features?: string[];
+  conditions?: string[];
+  coverage?: string[];
+}
+
+export interface FinancialPlan {
+  shortTerm: PlanAction[];
+  mediumTerm: PlanAction[];
+  longTerm: PlanAction[];
+  emergencyActions?: PlanAction[];
+}
+
+export interface PlanAction {
+  action: string;
+  description: string;
+  target: string;
+  timeframe: string;
+  steps?: string[];
+  strategy?: string;
+  options?: string[];
+  components?: string[];
+  strategies?: string[];
+  milestones?: string[];
+  priority?: string;
+}
+
+export interface InterestRates {
+  rbi?: {
+    repoRate: number;
+    reverseRepoRate: number;
+    msfRate?: number;
+    bankRate?: number;
+    cRR?: number;
+    sLR?: number;
+    source: string;
+    date: string;
+  };
+  worldBank?: {
+    realInterestRate: number;
+    country: string;
+    year: string;
+    source: string;
+  };
+  agricultural: {
+    kccLoans: {
+      upTo3Lakh: number;
+      above3Lakh: number;
+    };
+    cropLoans: {
+      shortTerm: number;
+      mediumTerm: number;
+      longTerm: number;
+    };
+    bankWise: {
+      [bankName: string]: {
+        cropLoan: number;
+        kcc: number;
+      };
+    };
+    nbfc: {
+      average: number;
+      range: {
+        min: number;
+        max: number;
+      };
+    };
+    source: string;
+    lastUpdated: string;
+  };
+  lastUpdated: string;
+}
+
+export interface MarketIndicators {
+  inflation: {
+    current: number;
+    previous?: number;
+    trend: string;
+    source: string;
+  };
+  agriculturalIndices: {
+    farmGatePrice: { value: number; change: string; period: string };
+    agriculturalGDP: { value: number; change: string; period: string };
+    ruralWageIndex: { value: number; change: string; period: string };
+    fertiliserIndex: { value: number; change: string; period: string };
+    source: string;
+  };
+  commodityPrices: {
+    [commodity: string]: { price: number; change: string; trend: string };
+  } & {
+    overall: { change: string; trend: string };
+    source: string;
+  };
+  weatherIndex: {
+    monsoonIndex: { value: number; status: string; prediction: string };
+    droughtRisk: { level: string; probability: number };
+    floodRisk: { level: string; probability: number };
+    overallRisk: string;
+    source: string;
+  };
+}
+
+export interface CounselingResource {
+  type: string;
+  name: string;
+  address: string;
+  contact: string;
+  services: string[];
+  timings: string;
+  distance?: string;
+  rating?: number;
+  facilities?: string[];
+  specialties?: string[];
+  programs?: string[];
+  benefits?: string[];
+  language?: string;
+}
+
+export interface BudgetTemplate {
+  monthlyIncome: {
+    farming: { amount: number; percentage: number; sources: string[] };
+    nonFarming: { amount: number; percentage: number; sources: string[] };
+    government: { amount: number; percentage: number; sources: string[] };
+    total: number;
+  };
+  mandatoryExpenses: {
+    debtService: { amount: number; percentage: number; recommendation: string };
+    household: { amount: number; percentage: number; includes: string[] };
+    farming: { amount: number; percentage: number; includes: string[] };
+  };
+  recommendedSavings: {
+    emergency: { target: number; monthlyContribution: number; timeToTarget: number };
+    investment: { amount: number; percentage: number; options: string[] };
+  };
+  debtStrategy: {
+    currentUtilization: number;
+    healthyRange: string;
+    recommendation: string;
+    priorityOrder: DebtPriority[];
+  };
+  farmSpecificBudget: {
+    costPerAcre: number;
+    seasonalReserve: number;
+    equipmentFund: number;
+    marketingExpenses: number;
+  };
+  cashFlowProjection: CashFlowProjection[];
+  recommendations: {
+    immediate: string[];
+    shortTerm: string[];
+    longTerm: string[];
+  };
+}
+
+export interface DebtPriority {
+  rank: number;
+  lender: string;
+  amount: number;
+  interestRate: number;
+  emi: number;
+  strategy: string;
+}
+
+export interface CashFlowProjection {
+  month: number;
+  monthName: string;
+  income: number;
+  expenses: number;
+  debtService: number;
+  netCashFlow: number;
+  cumulativeSavings: number;
+  seasonalNote: string;
+}
+
+export interface NextStep {
+  step: number;
+  action: string;
+  description: string;
+  timeframe: string;
+  priority: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+}
+
+export interface HealthMonitoring {
+  farmerId: string;
+  currentScore: number;
+  trend: string;
+  monthlyHistory: { month: string; score: number }[];
+  alerts: { type: string; message: string; date: string }[];
+  nextReviewDate: string;
+}
+
+// Location data interface for debt counseling
+export interface LocationData {
+  latitude?: number;
+  longitude?: number;
+  district?: string;
+  state?: string;
+}
+
+// Quick check data interface
+export interface QuickCheckData {
+  totalDebt: number;
+  monthlyIncome: number;
+  monthlyExpenses: number;
+}
+
+// API Response interfaces
+export interface DebtAnalysisResponse {
+  success: boolean;
+  data: {
+    analysis: DebtMetrics;
+    recommendations: DebtRecommendation[];
+    eligibleSchemes: GovernmentScheme[];
+    financialPlan: FinancialPlan;
+    riskLevel: RiskLevel;
+    nextSteps: NextStep[];
+    currentRates: InterestRates;
+    marketIndicators: MarketIndicators;
+    lastUpdated: string;
+  };
+  message: string;
+  timestamp: string;
+}
+
+export interface CounselingResourcesResponse {
+  success: boolean;
+  data: {
+    resources: CounselingResource[];
+    emergencyHelplines: { name: string; number: string; available: string }[];
+    onlineResources: { name: string; url: string }[];
+    workshops: {
+      title: string;
+      schedule: string;
+      venue: string;
+      registration: string;
+    }[];
+  };
+  message: string;
+}
+
+export interface BudgetTemplateResponse {
+  success: boolean;
+  data: BudgetTemplate;
+  message: string;
+}
+
+export interface SchemeEligibilityResponse {
+  success: boolean;
+  data: GovernmentScheme[];
+  message: string;
+  eligibleCount: number;
+  totalSchemes: number;
+}
+
+export interface InterestRatesResponse {
+  success: boolean;
+  data: InterestRates;
+  message: string;
+}
+
+export interface MarketIndicatorsResponse {
+  success: boolean;
+  data: MarketIndicators;
+  message: string;
+}
+
+export interface QuickCheckResponse {
+  success: boolean;
+  data: {
+    financialHealth: number;
+    debtToIncomeRatio: number;
+    savingsCapacity: number;
+    riskLevel: RiskLevel;
+    recommendations: string[];
+  };
+  message: string;
+}
+
+export interface HealthMonitoringResponse {
+  success: boolean;
+  data: HealthMonitoring;
+  message: string;
+}

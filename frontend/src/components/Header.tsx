@@ -75,7 +75,7 @@ const Header: React.FC = () => {
                     color: 'white',
                   }}
                 >
-                  🌾 Crop Calendar
+                  🌱 AgriGuru
                 </Typography>
                 <Typography 
                   variant="caption" 
@@ -89,7 +89,7 @@ const Header: React.FC = () => {
                   }}
                 >
                   <Agriculture sx={{ fontSize: 12 }} />
-                  Satellite-Powered Agriculture
+                  Intelligent Agricultural Advisory
                 </Typography>
               </Box>
             </Box>
@@ -182,6 +182,23 @@ const Header: React.FC = () => {
                   <Cloud sx={{ fontSize: 20 }} />
                   Weather
                 </MenuItem>
+                <MenuItem
+                  component={Link}
+                  to="/sos-emergency"
+                  onClick={handleMenuClose}
+                  sx={{
+                    bgcolor: location.pathname === '/sos-emergency' ? 'rgba(255,255,255,0.2)' : 'transparent',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1,
+                    px: 3,
+                    py: 1.5,
+                    color: '#FF5252'
+                  }}
+                >
+                  <Emergency sx={{ fontSize: 20 }} />
+                  Emergency
+                </MenuItem>
               </Menu>
             </>
           ) : (
@@ -249,6 +266,24 @@ const Header: React.FC = () => {
               >
                 Weather
               </Button>
+              <IconButton
+                component={Link}
+                to="/sos-emergency"
+                size="small"
+                sx={{
+                  bgcolor: '#D32F2F',
+                  color: 'white',
+                  borderRadius: 2,
+                  ml: 1,
+                  '&:hover': { 
+                    bgcolor: '#B71C1C',
+                    transform: 'scale(1.05)'
+                  },
+                  transition: 'all 0.3s ease'
+                }}
+              >
+                <Emergency sx={{ fontSize: 18 }} />
+              </IconButton>
             </Box>
           )}
         </Toolbar>

@@ -291,7 +291,7 @@ const sosEmergencyService = {
     return {
       estimated: costs[severity] || costs.medium,
       range: `$${costs[severity] * 0.7} - $${costs[severity] * 1.5}`,
-      currency: 'USD'
+      currency: 'INR'
     };
   },
 

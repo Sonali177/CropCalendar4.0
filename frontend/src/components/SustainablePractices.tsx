@@ -186,10 +186,10 @@ const SustainablePractices: React.FC<SustainablePracticesProps> = ({
       }).format(amount);
     }
     
-    // Fallback to USD formatting
-    return new Intl.NumberFormat('en-US', {
+    // Fallback to INR formatting for Indian context
+    return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'USD',
+      currency: 'INR',
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
     }).format(amount);
@@ -595,7 +595,7 @@ const SustainablePractices: React.FC<SustainablePracticesProps> = ({
                           Cost Range
                         </Typography>
                         <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                          ${selectedPractice.implementation.estimatedCost.min}-{selectedPractice.implementation.estimatedCost.max} {selectedPractice.implementation.estimatedCost.unit}
+                          ₹{selectedPractice.implementation.estimatedCost.min}-{selectedPractice.implementation.estimatedCost.max} {selectedPractice.implementation.estimatedCost.unit}
                         </Typography>
                       </Box>
                     </Box>

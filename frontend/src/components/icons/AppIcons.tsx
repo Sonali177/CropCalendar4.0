@@ -403,6 +403,323 @@ export const SchemesIcon: React.FC<SvgIconProps> = (props) => (
   </CustomIcon>
 );
 
+// Debt Counseling and Financial Management Icons
+export const DebtCounselingIcon: React.FC<SvgIconProps> = (props) => (
+  <CustomIcon {...props}>
+    <defs>
+      <linearGradient id="debtGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="#1976D2" />
+        <stop offset="100%" stopColor="#0D47A1" />
+      </linearGradient>
+    </defs>
+    {/* Bank building base */}
+    <rect x="3" y="8" width="18" height="14" fill="url(#debtGradient)" rx="1"/>
+    {/* Pillars */}
+    <rect x="5" y="6" width="2" height="16" fill="#1565C0"/>
+    <rect x="9" y="6" width="2" height="16" fill="#1565C0"/>
+    <rect x="13" y="6" width="2" height="16" fill="#1565C0"/>
+    <rect x="17" y="6" width="2" height="16" fill="#1565C0"/>
+    {/* Roof */}
+    <polygon points="2,8 12,4 22,8" fill="#0D47A1"/>
+    {/* Rupee symbol */}
+    <circle cx="12" cy="15" r="3" fill="#FFF" opacity="0.9"/>
+    <text x="12" y="17" textAnchor="middle" fontSize="2.5" fill="#1976D2" fontWeight="bold">₹</text>
+    {/* Steps */}
+    <rect x="2" y="20" width="20" height="2" fill="#0D47A1"/>
+  </CustomIcon>
+);
+
+export const FinancialPlanningIcon: React.FC<SvgIconProps> = (props) => (
+  <CustomIcon {...props}>
+    <defs>
+      <linearGradient id="planningGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="#2E7D32" />
+        <stop offset="100%" stopColor="#1B5E20" />
+      </linearGradient>
+    </defs>
+    {/* Chart background */}
+    <rect x="3" y="3" width="18" height="14" fill="url(#planningGradient)" rx="2" opacity="0.1"/>
+    {/* Chart bars */}
+    <rect x="5" y="10" width="2" height="7" fill="#2E7D32"/>
+    <rect x="8" y="8" width="2" height="9" fill="#4CAF50"/>
+    <rect x="11" y="6" width="2" height="11" fill="#66BB6A"/>
+    <rect x="14" y="9" width="2" height="8" fill="#4CAF50"/>
+    <rect x="17" y="7" width="2" height="10" fill="#2E7D32"/>
+    {/* Trend line */}
+    <path d="M5 12 L8 10 L11 8 L14 10 L17 9" stroke="#1976D2" strokeWidth="2" fill="none"/>
+    {/* Calculator */}
+    <rect x="4" y="18" width="6" height="4" fill="#424242" rx="0.5"/>
+    <circle cx="5.5" cy="19.5" r="0.3" fill="#FFF"/>
+    <circle cx="7" cy="19.5" r="0.3" fill="#FFF"/>
+    <circle cx="8.5" cy="19.5" r="0.3" fill="#FFF"/>
+    <circle cx="5.5" cy="20.5" r="0.3" fill="#FFF"/>
+    {/* Rupee symbol */}
+    <text x="19" y="7" textAnchor="middle" fontSize="4" fill="#1976D2" fontWeight="bold">₹</text>
+  </CustomIcon>
+);
+
+export const BudgetIcon: React.FC<SvgIconProps> = (props) => (
+  <CustomIcon {...props}>
+    <defs>
+      <linearGradient id="budgetGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="#FF6B35" />
+        <stop offset="100%" stopColor="#D84315" />
+      </linearGradient>
+    </defs>
+    {/* Pie chart circle */}
+    <circle cx="12" cy="12" r="8" fill="none" stroke="#E0E0E0" strokeWidth="2"/>
+    {/* Pie segments */}
+    <path d="M 12 4 A 8 8 0 0 1 20 12 L 12 12 Z" fill="#4CAF50"/>
+    <path d="M 20 12 A 8 8 0 0 1 12 20 L 12 12 Z" fill="#FF9800"/>
+    <path d="M 12 20 A 8 8 0 0 1 4 12 L 12 12 Z" fill="#F44336"/>
+    <path d="M 4 12 A 8 8 0 0 1 12 4 L 12 12 Z" fill="#2196F3"/>
+    {/* Center circle */}
+    <circle cx="12" cy="12" r="3" fill="url(#budgetGradient)"/>
+    <text x="12" y="13" textAnchor="middle" fontSize="2" fill="#FFF" fontWeight="bold">₹</text>
+  </CustomIcon>
+);
+
+export const LoanIcon: React.FC<SvgIconProps> = (props) => (
+  <CustomIcon {...props}>
+    <defs>
+      <linearGradient id="loanGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="#FF5722" />
+        <stop offset="100%" stopColor="#BF360C" />
+      </linearGradient>
+    </defs>
+    {/* Document */}
+    <rect x="5" y="3" width="14" height="18" fill="url(#loanGradient)" rx="1" opacity="0.1"/>
+    <rect x="5" y="3" width="14" height="18" fill="none" stroke="url(#loanGradient)" strokeWidth="2" rx="1"/>
+    {/* Text lines */}
+    <line x1="7" y1="7" x2="17" y2="7" stroke="#FF5722" strokeWidth="1"/>
+    <line x1="7" y1="9" x2="15" y2="9" stroke="#FF5722" strokeWidth="1"/>
+    <line x1="7" y1="11" x2="16" y2="11" stroke="#FF5722" strokeWidth="1"/>
+    {/* Rupee symbol */}
+    <circle cx="12" cy="16" r="2.5" fill="#FF5722"/>
+    <text x="12" y="17" textAnchor="middle" fontSize="2" fill="#FFF" fontWeight="bold">₹</text>
+    {/* Interest indicator */}
+    <text x="17" y="6" fontSize="1.5" fill="#F44336">%</text>
+  </CustomIcon>
+);
+
+export const CreditScoreIcon: React.FC<SvgIconProps> = (props) => (
+  <CustomIcon {...props}>
+    <defs>
+      <linearGradient id="creditGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="#4CAF50" />
+        <stop offset="50%" stopColor="#FF9800" />
+        <stop offset="100%" stopColor="#F44336" />
+      </linearGradient>
+    </defs>
+    {/* Gauge background */}
+    <path d="M 6 18 A 10 10 0 0 1 18 18" fill="none" stroke="#E0E0E0" strokeWidth="3"/>
+    {/* Gauge fill */}
+    <path d="M 6 18 A 10 10 0 0 1 15 9" fill="none" stroke="url(#creditGradient)" strokeWidth="3"/>
+    {/* Center circle */}
+    <circle cx="12" cy="12" r="2" fill="#424242"/>
+    {/* Needle */}
+    <line x1="12" y1="12" x2="15" y2="9" stroke="#424242" strokeWidth="2" strokeLinecap="round"/>
+    {/* Score text */}
+    <text x="12" y="8" textAnchor="middle" fontSize="3" fill="#424242" fontWeight="bold">750</text>
+  </CustomIcon>
+);
+
+export const SavingsIcon: React.FC<SvgIconProps> = (props) => (
+  <CustomIcon {...props}>
+    <defs>
+      <linearGradient id="savingsGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="#4CAF50" />
+        <stop offset="100%" stopColor="#2E7D32" />
+      </linearGradient>
+    </defs>
+    {/* Piggy bank body */}
+    <ellipse cx="12" cy="14" rx="7" ry="5" fill="url(#savingsGradient)"/>
+    {/* Piggy bank head */}
+    <circle cx="8" cy="10" r="3" fill="#66BB6A"/>
+    {/* Eye */}
+    <circle cx="7" cy="9" r="0.5" fill="#2E7D32"/>
+    {/* Snout */}
+    <ellipse cx="5.5" cy="10.5" rx="1" ry="0.5" fill="#4CAF50"/>
+    {/* Legs */}
+    <rect x="7" y="18" width="1.5" height="2" fill="#2E7D32" rx="0.5"/>
+    <rect x="10" y="18" width="1.5" height="2" fill="#2E7D32" rx="0.5"/>
+    <rect x="13" y="18" width="1.5" height="2" fill="#2E7D32" rx="0.5"/>
+    <rect x="16" y="18" width="1.5" height="2" fill="#2E7D32" rx="0.5"/>
+    {/* Coin slot */}
+    <rect x="11" y="11" width="2" height="0.5" fill="#2E7D32" rx="0.25"/>
+    {/* Rupee coin */}
+    <circle cx="15" cy="8" r="1.5" fill="#FFD700"/>
+    <text x="15" y="8.5" textAnchor="middle" fontSize="1.2" fill="#F57F17">₹</text>
+  </CustomIcon>
+);
+
+export const InvestmentIcon: React.FC<SvgIconProps> = (props) => (
+  <CustomIcon {...props}>
+    <defs>
+      <linearGradient id="investmentGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="#1976D2" />
+        <stop offset="100%" stopColor="#0D47A1" />
+      </linearGradient>
+    </defs>
+    {/* Growth chart */}
+    <rect x="3" y="15" width="2" height="6" fill="#4CAF50"/>
+    <rect x="6" y="13" width="2" height="8" fill="#66BB6A"/>
+    <rect x="9" y="10" width="2" height="11" fill="#81C784"/>
+    <rect x="12" y="8" width="2" height="13" fill="#A5D6A7"/>
+    <rect x="15" y="6" width="2" height="15" fill="#C8E6C9"/>
+    <rect x="18" y="4" width="2" height="17" fill="#E8F5E8"/>
+    {/* Trend arrow */}
+    <path d="M4 16 L20 6" stroke="url(#investmentGradient)" strokeWidth="2"/>
+    <polygon points="18,4 20,6 18,8" fill="#1976D2"/>
+    {/* Rupee symbols */}
+    <text x="5" y="3" fontSize="2" fill="#4CAF50">₹</text>
+    <text x="19" y="3" fontSize="2" fill="#4CAF50">₹</text>
+  </CustomIcon>
+);
+
+export const InterestRateIcon: React.FC<SvgIconProps> = (props) => (
+  <CustomIcon {...props}>
+    <defs>
+      <linearGradient id="rateGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="#FF9800" />
+        <stop offset="100%" stopColor="#F57C00" />
+      </linearGradient>
+    </defs>
+    {/* Clock circle */}
+    <circle cx="12" cy="12" r="8" fill="none" stroke="url(#rateGradient)" strokeWidth="2"/>
+    {/* Clock hands */}
+    <line x1="12" y1="12" x2="12" y2="8" stroke="#FF9800" strokeWidth="2" strokeLinecap="round"/>
+    <line x1="12" y1="12" x2="16" y2="12" stroke="#FF9800" strokeWidth="2" strokeLinecap="round"/>
+    {/* Percentage symbol */}
+    <text x="8" y="8" fontSize="3" fill="#FF9800" fontWeight="bold">%</text>
+    {/* Center dot */}
+    <circle cx="12" cy="12" r="1" fill="#FF9800"/>
+    {/* Rate indicators */}
+    <text x="20" y="6" fontSize="2" fill="#F44336">↑</text>
+    <text x="4" y="18" fontSize="2" fill="#4CAF50">↓</text>
+  </CustomIcon>
+);
+
+// Crop Icons
+export const WheatIcon: React.FC<SvgIconProps> = (props) => (
+  <CustomIcon {...props}>
+    <path d="M12 2L10 8H14L12 2Z" fill="#FFB74D"/>
+    <path d="M8 6L6 12H10L8 6Z" fill="#FFB74D"/>
+    <path d="M16 6L18 12H14L16 6Z" fill="#FFB74D"/>
+    <path d="M4 10L2 16H6L4 10Z" fill="#FFB74D"/>
+    <path d="M20 10L22 16H18L20 10Z" fill="#FFB74D"/>
+    <line x1="12" y1="16" x2="12" y2="22" stroke="#8BC34A" strokeWidth="2"/>
+  </CustomIcon>
+);
+
+export const RiceIcon: React.FC<SvgIconProps> = (props) => (
+  <CustomIcon {...props}>
+    <ellipse cx="12" cy="6" rx="1.5" ry="3" fill="#F4E4B8"/>
+    <ellipse cx="8" cy="8" rx="1" ry="2.5" fill="#F4E4B8"/>
+    <ellipse cx="16" cy="8" rx="1" ry="2.5" fill="#F4E4B8"/>
+    <ellipse cx="6" cy="10" rx="0.8" ry="2" fill="#F4E4B8"/>
+    <ellipse cx="18" cy="10" rx="0.8" ry="2" fill="#F4E4B8"/>
+    <line x1="12" y1="12" x2="12" y2="22" stroke="#4CAF50" strokeWidth="2"/>
+  </CustomIcon>
+);
+
+export const OnionIcon: React.FC<SvgIconProps> = (props) => (
+  <CustomIcon {...props}>
+    <ellipse cx="12" cy="14" rx="6" ry="8" fill="#E1BEE7"/>
+    <ellipse cx="12" cy="14" rx="4" ry="6" fill="#CE93D8"/>
+    <ellipse cx="12" cy="14" rx="2" ry="4" fill="#BA68C8"/>
+    <path d="M10 6Q12 2 14 6" stroke="#4CAF50" strokeWidth="2" fill="none"/>
+  </CustomIcon>
+);
+
+export const PotatoIcon: React.FC<SvgIconProps> = (props) => (
+  <CustomIcon {...props}>
+    <ellipse cx="12" cy="12" rx="7" ry="5" fill="#DDD8B8"/>
+    <circle cx="8" cy="10" r="0.5" fill="#8D6E63"/>
+    <circle cx="14" cy="11" r="0.5" fill="#8D6E63"/>
+    <circle cx="10" cy="14" r="0.5" fill="#8D6E63"/>
+    <circle cx="16" cy="13" r="0.5" fill="#8D6E63"/>
+  </CustomIcon>
+);
+
+export const TomatoIcon: React.FC<SvgIconProps> = (props) => (
+  <CustomIcon {...props}>
+    <circle cx="12" cy="13" r="7" fill="#F44336"/>
+    <path d="M8 6Q10 4 12 6Q14 4 16 6" stroke="#4CAF50" strokeWidth="2" fill="none"/>
+    <circle cx="10" cy="11" r="0.5" fill="#D32F2F"/>
+    <circle cx="14" cy="15" r="0.5" fill="#D32F2F"/>
+  </CustomIcon>
+);
+
+// Market & Trading Icons
+export const MandiIcon: React.FC<SvgIconProps> = (props) => (
+  <CustomIcon {...props}>
+    <path d="M3 12H21V20H3V12Z" fill="#FF9800"/>
+    <path d="M5 4H19L21 12H3L5 4Z" fill="#FFC107"/>
+    <rect x="8" y="14" width="2" height="4" fill="#795548"/>
+    <rect x="14" y="14" width="2" height="4" fill="#795548"/>
+    <circle cx="9" cy="8" r="1" fill="#4CAF50"/>
+    <circle cx="15" cy="8" r="1" fill="#F44336"/>
+  </CustomIcon>
+);
+
+export const MarketIcon: React.FC<SvgIconProps> = (props) => (
+  <CustomIcon {...props}>
+    <path d="M2 8H22V20H2V8Z" fill="#FFC107"/>
+    <path d="M4 4H20V8H4V4Z" fill="#FF9800"/>
+    <rect x="6" y="10" width="3" height="8" fill="#E0E0E0"/>
+    <rect x="10.5" y="10" width="3" height="8" fill="#E0E0E0"/>
+    <rect x="15" y="10" width="3" height="8" fill="#E0E0E0"/>
+    <circle cx="7.5" cy="6" r="0.5" fill="#4CAF50"/>
+    <circle cx="12" cy="6" r="0.5" fill="#F44336"/>
+    <circle cx="16.5" cy="6" r="0.5" fill="#2196F3"/>
+  </CustomIcon>
+);
+
+export const PriceTagIcon: React.FC<SvgIconProps> = (props) => (
+  <CustomIcon {...props}>
+    <path d="M12 2L22 12L12 22L2 12L12 2Z" fill="#4CAF50"/>
+    <circle cx="12" cy="12" r="3" fill="#FFF"/>
+    <text x="12" y="16" fontSize="3" textAnchor="middle" fill="#4CAF50" fontWeight="bold">₹</text>
+  </CustomIcon>
+);
+
+export const TrendUpIcon: React.FC<SvgIconProps> = (props) => (
+  <CustomIcon {...props}>
+    <path d="M3 17L9 11L13 15L21 7" stroke="#4CAF50" strokeWidth="3" fill="none"/>
+    <path d="M16 7H21V12" stroke="#4CAF50" strokeWidth="2" fill="none"/>
+  </CustomIcon>
+);
+
+export const TrendDownIcon: React.FC<SvgIconProps> = (props) => (
+  <CustomIcon {...props}>
+    <path d="M3 7L9 13L13 9L21 17" stroke="#F44336" strokeWidth="3" fill="none"/>
+    <path d="M16 17H21V12" stroke="#F44336" strokeWidth="2" fill="none"/>
+  </CustomIcon>
+);
+
+export const WeightScaleIcon: React.FC<SvgIconProps> = (props) => (
+  <CustomIcon {...props}>
+    <rect x="2" y="18" width="20" height="2" fill="#795548"/>
+    <rect x="10" y="6" width="4" height="12" fill="#9E9E9E"/>
+    <circle cx="12" cy="4" r="2" fill="#607D8B"/>
+    <rect x="6" y="14" width="4" height="1" fill="#FF9800"/>
+    <rect x="14" y="16" width="4" height="1" fill="#FF9800"/>
+  </CustomIcon>
+);
+
+export const TransportIcon: React.FC<SvgIconProps> = (props) => (
+  <CustomIcon {...props}>
+    <rect x="3" y="10" width="18" height="6" fill="#2196F3"/>
+    <circle cx="7" cy="18" r="2" fill="#424242"/>
+    <circle cx="17" cy="18" r="2" fill="#424242"/>
+    <rect x="5" y="12" width="2" height="2" fill="#E3F2FD"/>
+    <rect x="9" y="12" width="2" height="2" fill="#E3F2FD"/>
+    <rect x="13" y="12" width="2" height="2" fill="#E3F2FD"/>
+    <rect x="17" y="12" width="2" height="2" fill="#E3F2FD"/>
+  </CustomIcon>
+);
+
 // Export all icons for easy importing
 export const AppIcons = {
   // Agriculture
@@ -454,4 +771,30 @@ export const AppIcons = {
   // Government & Schemes
   Government: GovernmentIcon,
   Schemes: SchemesIcon,
+  
+  // Debt Counseling & Financial Management
+  DebtCounseling: DebtCounselingIcon,
+  FinancialPlanning: FinancialPlanningIcon,
+  Budget: BudgetIcon,
+  Loan: LoanIcon,
+  CreditScore: CreditScoreIcon,
+  Savings: SavingsIcon,
+  Investment: InvestmentIcon,
+  InterestRate: InterestRateIcon,
+  
+  // Crop Icons
+  Wheat: WheatIcon,
+  Rice: RiceIcon,
+  Onion: OnionIcon,
+  Potato: PotatoIcon,
+  Tomato: TomatoIcon,
+  
+  // Market & Trading Icons
+  Mandi: MandiIcon,
+  Market: MarketIcon,
+  PriceTag: PriceTagIcon,
+  TrendUp: TrendUpIcon,
+  TrendDown: TrendDownIcon,
+  WeightScale: WeightScaleIcon,
+  Transport: TransportIcon,
 };

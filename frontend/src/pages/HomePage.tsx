@@ -18,14 +18,15 @@ import ActionTile from '../components/ActionTile';
 import SOSButton from '../components/SOSButton';
 import { CropCalendarAPI } from '../services/api';
 import { designTokens } from '../theme/theme';
-// import { AppIcons } from '../components/icons/AppIcons';
+import { AppIcons } from '../components/icons/AppIcons';
 import { 
   Agriculture as AgricultureIcon,
   WbSunny as WeatherSunnyIcon,
   Nature as SustainableIcon,
   LocalHospital as EmergencyIcon,
   Event as CropCalendarIcon,
-  AccountBalance as GovernmentIcon
+  AccountBalance as GovernmentIcon,
+  Store as MandiIcon
 } from '@mui/icons-material';
 
 const HomePage: React.FC = () => {
@@ -55,7 +56,7 @@ const HomePage: React.FC = () => {
   const modules = [
     {
       title: 'Crop Calendar',
-      subtitle: 'Personalized calendars with satellite data',
+      subtitle: 'AI-powered planning with satellite data',
       icon: <CropCalendarIcon sx={{ fontSize: 'inherit' }} />,
       path: '/crop-calendar',
       color: 'primary' as const,
@@ -66,31 +67,48 @@ const HomePage: React.FC = () => {
       subtitle: 'Real-time conditions & forecasts',
       icon: <WeatherSunnyIcon sx={{ fontSize: 'inherit' }} />,
       path: '/weather',
-      color: 'warning' as const,
-      size: 'md' as const
-    },
-    {
-      title: 'Government Schemes',
-      subtitle: 'Farmer support programs',
-      icon: <GovernmentIcon sx={{ fontSize: 'inherit' }} />,
-      path: '/government-schemes',
       color: 'info' as const,
       size: 'md' as const
     },
     {
+      title: 'Mandi Data',
+      subtitle: 'Live market prices & analytics',
+      icon: <MandiIcon sx={{ fontSize: 'inherit' }} />,
+      path: '/mandi-data',
+      color: 'success' as const,
+      size: 'md' as const,
+      badge: 'LIVE'
+    },
+    {
+      title: 'Government Schemes',
+      subtitle: 'Agricultural support & benefits',
+      icon: <GovernmentIcon sx={{ fontSize: 'inherit' }} />,
+      path: '/government-schemes',
+      color: 'government' as const,
+      size: 'md' as const
+    },
+    {
       title: 'Sustainable Practices',
-      subtitle: 'Eco-friendly farming tips',
+      subtitle: 'Eco-friendly farming methods',
       icon: <SustainableIcon sx={{ fontSize: 'inherit' }} />,
       path: '/sustainable-practices',
       color: 'earth' as const,
       size: 'md' as const
     },
     {
+      title: 'Debt Counseling',
+      subtitle: 'Smart financial management',
+      icon: <AppIcons.DebtCounseling sx={{ fontSize: 'inherit' }} />,
+      path: '/debt-counseling',
+      color: 'finance' as const,
+      size: 'md' as const
+    },
+    {
       title: 'SOS Emergency',
-      subtitle: 'Agricultural assistance',
+      subtitle: 'Instant agricultural assistance',
       icon: <EmergencyIcon sx={{ fontSize: 'inherit' }} />,
       path: '/sos-emergency',
-      color: 'secondary' as const,
+      color: 'emergency' as const,
       size: 'md' as const,
       badge: '24/7'
     }
@@ -131,9 +149,6 @@ const HomePage: React.FC = () => {
           width: '100%',
         }}
       >
-        {/* SOS Emergency Button - Fixed Position */}
-        <SOSButton onEmergencySubmit={handleSOSEmergency} />
-
         {/* Hero Section with Agricultural Imagery */}
         <Fade in timeout={1000}>
           <Box sx={{ 
@@ -184,23 +199,21 @@ const HomePage: React.FC = () => {
             </Box>
 
             <Typography 
-              variant={isMobile ? 'h4' : isTablet ? 'h3' : 'h2'} 
-              component="h1" 
-              gutterBottom 
+              variant={isMobile ? 'h2' : isTablet ? 'h1' : 'h1'} 
+              component="h1"
               sx={{ 
                 fontWeight: designTokens.typography.fontWeight.bold,
-                background: `linear-gradient(135deg, ${designTokens.colors.primary[600]}, ${designTokens.colors.earth[700]})`,
+                fontSize: { xs: '3rem', sm: '4rem', md: '5rem' },
+                lineHeight: 1,
+                mb: { xs: 1, sm: 2 },
+                background: `linear-gradient(135deg, ${designTokens.colors.primary[600]} 0%, ${designTokens.colors.primary[800]} 100%)`,
                 backgroundClip: 'text',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
-                mb: { xs: 1.5, sm: 2, md: 3 },
-                textShadow: '0 2px 4px rgba(0,0,0,0.1)',
-                position: 'relative',
-                zIndex: 2,
-                fontSize: { xs: '1.75rem', sm: '2.5rem', md: '3.5rem' },
+                textShadow: `2px 2px 4px ${designTokens.colors.primary[200]}`,
               }}
             >
-              🌱 CropCalendar
+              🌱 AgriGuru
             </Typography>
             
             <Typography 
@@ -212,9 +225,10 @@ const HomePage: React.FC = () => {
                 color: designTokens.colors.primary[800],
                 fontSize: { xs: '1rem', sm: '1.25rem', md: '1.5rem' },
                 px: { xs: 1, sm: 0 },
+                letterSpacing: '0.01em',
               }}
             >
-              Smart Agricultural Solutions Powered by Satellite Data
+              Intelligent Agricultural Advisory System
             </Typography>
             
             <Typography 
@@ -228,8 +242,8 @@ const HomePage: React.FC = () => {
                 px: { xs: 1, sm: 2, md: 0 },
               }}
             >
-              Optimize your farming with AI-driven insights, real-time weather data, 
-              and sustainable agricultural practices tailored to your location.
+              Empower your farming decisions with AI-powered insights, satellite data analysis, 
+              real-time market intelligence, and comprehensive agricultural advisory services.
             </Typography>
 
             {/* Agricultural Stats */}
@@ -244,9 +258,9 @@ const HomePage: React.FC = () => {
               }}
             >
               {[
-                { label: 'Farmers Helped', value: '10K+', icon: '👨‍🌾' },
-                { label: 'Crops Tracked', value: '50+', icon: '🌾' },
-                { label: 'Success Rate', value: '95%', icon: '📈' },
+                { label: 'Data Sources', value: 'Live', icon: '�️' },
+                { label: 'Crop Types', value: '50+', icon: '🌾' },
+                { label: 'AI Powered', value: 'Smart', icon: '🤖' },
               ].map((stat, index) => (
                 <Grow in timeout={1000 + index * 200} key={stat.label}>
                   <Chip
@@ -286,6 +300,35 @@ const HomePage: React.FC = () => {
                   />
                 </Grow>
               ))}
+            </Box>
+
+            {/* Call-to-Action Button */}
+            <Box sx={{ textAlign: 'center', mt: { xs: 3, sm: 4, md: 5 } }}>
+              <Button
+                variant="contained"
+                size="large"
+                onClick={() => navigate('/crop-calendar')}
+                sx={{
+                  background: `linear-gradient(135deg, ${designTokens.colors.primary[600]} 0%, ${designTokens.colors.primary[700]} 100%)`,
+                  color: 'white',
+                  px: { xs: 3, sm: 4 },
+                  py: { xs: 1.5, sm: 2 },
+                  fontSize: { xs: '1rem', sm: '1.1rem' },
+                  fontWeight: 'bold',
+                  borderRadius: 2,
+                  textTransform: 'none',
+                  boxShadow: `0 4px 12px ${designTokens.colors.primary[300]}`,
+                  '&:hover': {
+                    background: `linear-gradient(135deg, ${designTokens.colors.primary[700]} 0%, ${designTokens.colors.primary[800]} 100%)`,
+                    transform: 'translateY(-2px)',
+                    boxShadow: `0 6px 20px ${designTokens.colors.primary[400]}`,
+                  },
+                  transition: 'all 0.3s ease',
+                }}
+                startIcon={<span style={{ fontSize: '1.2rem' }}>🚀</span>}
+              >
+                Get Started with AgriGuru
+              </Button>
             </Box>
           </Box>
         </Fade>
@@ -393,7 +436,7 @@ const HomePage: React.FC = () => {
                 }
               }}
             >
-              Why Choose CropCalendar?
+              Why Choose AgriGuru?
             </Typography>
 
             <Box
@@ -409,25 +452,46 @@ const HomePage: React.FC = () => {
             >
               {[
                 {
-                  title: '🛰️ Real-time Satellite Data',
-                  description: 'Get up-to-date vegetation indices, soil moisture, and weather conditions for your location.',
+                  title: '🤖 AI-Powered Analytics',
+                  description: 'Advanced machine learning algorithms analyze satellite data, weather patterns, and historical trends for intelligent farming decisions.',
                   color: designTokens.colors.accent[600],
-                  icon: '📡',
+                  icon: '🧠',
                   bgGradient: `linear-gradient(135deg, ${designTokens.colors.accent[50]}, ${designTokens.colors.accent[100]})`,
                 },
                 {
-                  title: '📅 Personalized Calendar',
-                  description: 'Receive customized planting, fertilization, and harvesting schedules based on your specific crop and location.',
+                  title: '� Smart Market Intelligence',
+                  description: 'Real-time mandi prices, demand forecasting, and optimal selling strategies to maximize your agricultural profits.',
                   color: designTokens.colors.primary[600],
-                  icon: '🗓️',
+                  icon: '📊',
                   bgGradient: `linear-gradient(135deg, ${designTokens.colors.primary[50]}, ${designTokens.colors.primary[100]})`,
                 },
                 {
-                  title: '📈 Yield Optimization',
-                  description: 'Maximize your crop yield with data-driven insights and optimal timing recommendations.',
+                  title: '💰 Financial Advisory',
+                  description: 'Comprehensive debt counseling, loan guidance, and financial planning tailored for agricultural enterprises.',
                   color: designTokens.colors.earth[600],
-                  icon: '🎯',
+                  icon: '�',
                   bgGradient: `linear-gradient(135deg, ${designTokens.colors.earth[50]}, ${designTokens.colors.earth[100]})`,
+                },
+                {
+                  title: '�️ Satellite Integration',
+                  description: 'Access to real-time satellite imagery, vegetation indices, and soil moisture data for precision agriculture.',
+                  color: designTokens.colors.accent[700],
+                  icon: '🛰️',
+                  bgGradient: `linear-gradient(135deg, ${designTokens.colors.accent[50]}, ${designTokens.colors.accent[100]})`,
+                },
+                {
+                  title: '🌿 Sustainability Focus',
+                  description: 'Eco-friendly farming practices, carbon footprint tracking, and sustainable resource management solutions.',
+                  color: designTokens.colors.earth[700],
+                  icon: '�',
+                  bgGradient: `linear-gradient(135deg, ${designTokens.colors.earth[50]}, ${designTokens.colors.earth[100]})`,
+                },
+                {
+                  title: '🚨 24/7 Emergency Support',
+                  description: 'Round-the-clock agricultural emergency assistance and expert consultation for critical farming situations.',
+                  color: '#F44336',
+                  icon: '🆘',
+                  bgGradient: `linear-gradient(135deg, #FFEBEE, #FFCDD2)`,
                 },
               ].map((feature, index) => (
                 <Grow in timeout={1200 + index * 300} key={index}>
@@ -695,6 +759,9 @@ const HomePage: React.FC = () => {
             </Box>
           </Box>
         </Fade>
+
+        {/* SOS Emergency FAB - Fixed Position */}
+        <SOSButton onEmergencySubmit={handleSOSEmergency} />
       </Container>
     </Box>
   );
