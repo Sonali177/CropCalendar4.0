@@ -88,6 +88,15 @@ const HomePage: React.FC = () => {
       size: 'md' as const
     },
     {
+      title: 'Soil Analysis',
+      subtitle: 'Satellite-based soil monitoring',
+      icon: <AppIcons.SoilAnalysis sx={{ fontSize: 'inherit' }} />,
+      path: '/soil-analysis',
+      color: 'satellite' as const,
+      size: 'lg' as const,
+      badge: 'NEW'
+    },
+    {
       title: 'Sustainable Practices',
       subtitle: 'Eco-friendly farming methods',
       icon: <SustainableIcon sx={{ fontSize: 'inherit' }} />,

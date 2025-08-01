@@ -241,7 +241,6 @@ export const InterestRateIcon: React.FC<SvgIconProps> = (props) => (
     <text x="4" y="18" fontSize="2" fill="#4CAF50">↓</text>
   </CustomIcon>
 );
-};
 
 // Agriculture & Farming Icons
 export const AgricultureIcon: React.FC<SvgIconProps> = (props) => (

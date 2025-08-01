@@ -770,3 +770,74 @@ export interface HealthMonitoringResponse {
   data: HealthMonitoring;
   message: string;
 }
+
+// Soil Analysis Types (following crop calendar tech stack patterns)
+export interface VegetationIndices {
+  ndvi: number;
+  ndwi: number;
+  savi: number;
+  evi: number;
+  gci: number;
+  ndre: number;
+}
+
+export interface SoilParameters {
+  organicMatter: number;
+  nitrogen: number;
+  phosphorus: number;
+  potassium: number;
+  ph: number;
+  moisture: number;
+  temperature: number;
+  salinity: number;
+  erosionRisk: number;
+  compactionLevel: number;
+}
+
+export interface SoilHealthScore {
+  overall: number;
+  fertility: number;
+  structure: number;
+  biology: number;
+  chemistry: number;
+}
+
+export interface SoilRecommendation {
+  category: string;
+  priority: 'high' | 'medium' | 'low';
+  action: string;
+  description: string;
+  timeline: string;
+  expectedImpact: string;
+}
+
+export interface SoilAnalysisResult {
+  location: {
+    latitude: number;
+    longitude: number;
+    name: string;
+    country: string;
+    region: string;
+  };
+  acquisitionDate: string;
+  cloudCover: number;
+  vegetationIndices: VegetationIndices;
+  soilParameters: SoilParameters;
+  soilHealthScore: SoilHealthScore;
+  recommendations: SoilRecommendation[];
+  confidence: number;
+  dataSource: string;
+  analysisTimestamp: string;
+}
+
+export interface SoilAnalysisRequest {
+  latitude: number;
+  longitude: number;
+  date?: string;
+}
+
+export interface SoilAnalysisResponse {
+  success: boolean;
+  data: SoilAnalysisResult;
+  message: string;
+}

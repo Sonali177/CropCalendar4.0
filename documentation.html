@@ -3,54 +3,997 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🌾 Crop Calendar Application - Technical Documentation</title>
+    <title>CropCalendar - Technical Documentation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
+        :root {
+            --primary-color: #2E7D32;
+            --secondary-color: #4CAF50;
+            --accent-color: #81C784;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666;
+            --text-muted: #999;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fdf9;
+            --bg-tertiary: #f0f7f1;
+            --border-light: #e8f5e8;
+            --border-color: #d4e8d6;
+            --code-bg: #f5f5f5;
+            --shadow: 0 2px 8px rgba(46, 125, 50, 0.1);
+            --shadow-hover: 0 4px 16px rgba(46, 125, 50, 0.15);
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
-        :root {
-            --primary-color: #2e7d32;
-            --secondary-color: #4caf50;
-            --accent-color: #81c784;
-            --text-color: #333;
-            --light-bg: #f8f9fa;
-            --white: #ffffff;
-            --border-color: #e0e0e0;
-            --code-bg: #f5f5f5;
-            --shadow: 0 2px 10px rgba(0,0,0,0.1);
-            --border-radius: 8px;
-        }
-
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
-            color: var(--text-color);
-            background-color: var(--light-bg);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            color: var(--text-primary);
+            background: linear-gradient(135deg, #f8fdf9 0%, #ffffff 100%);
+            min-height: 100vh;
         }
 
         .container {
-            display: grid;
-            grid-template-columns: 280px 1fr;
-            min-height: 100vh;
-            max-width: 1400px;
+            max-width: 1200px;
             margin: 0 auto;
-            background: var(--white);
-            box-shadow: var(--shadow);
+            padding: 0 20px;
         }
 
-        /* Sidebar Navigation */
-        .sidebar {
+        /* Header */
+        .header {
             background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
-            color: var(--white);
-            padding: 2rem 1.5rem;
+            color: white;
+            padding: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="2" fill="rgba(255,255,255,0.1)"/></svg>') repeat;
+            opacity: 0.3;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+
+        .header .version {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.3rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Navigation */
+        .nav {
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border-light);
             position: sticky;
             top: 0;
-            height: 100vh;
-            overflow-y: auto;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
         }
+
+        .nav-content {
+            display: flex;
+            gap: 2rem;
+            padding: 1rem 0;
+            overflow-x: auto;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            background: var(--bg-tertiary);
+            color: var(--primary-color);
+        }
+
+        /* Main Content */
+        .main {
+            padding: 3rem 0;
+        }
+
+        .section {
+            margin-bottom: 4rem;
+            background: var(--bg-primary);
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-light);
+        }
+
+        .section-title {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 600;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 0.75rem;
+        }
+
+        .section-title i {
+            font-size: 1.5rem;
+            color: var(--secondary-color);
+        }
+
+        /* Module Cards */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .module-card {
+            background: var(--bg-secondary);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .module-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--secondary-color), var(--accent-color));
+        }
+
+        .module-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--secondary-color);
+        }
+
+        .module-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .module-icon {
+            width: 3rem;
+            height: 3rem;
+            background: linear-gradient(135deg, var(--secondary-color), var(--accent-color));
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .module-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .module-description {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .tech-tag {
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.8rem;
+            border: 1px solid var(--border-color);
+            font-weight: 500;
+        }
+
+        .tech-tag.real {
+            background: linear-gradient(135deg, #e8f5e8, #d4e8d6);
+            color: var(--primary-color);
+            border-color: var(--secondary-color);
+        }
+
+        .tech-tag.ai {
+            background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+            color: #e65100;
+            border-color: #ff9800;
+        }
+
+        .tech-tag.simulated {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            color: #1565c0;
+            border-color: #2196f3;
+        }
+
+        /* Feature Lists */
+        .feature-list {
+            list-style: none;
+            margin: 1rem 0;
+        }
+
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+            color: var(--text-secondary);
+        }
+
+        .feature-list li::before {
+            content: '✓';
+            color: var(--secondary-color);
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        /* Code Blocks */
+        .code-block {
+            background: var(--code-bg);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            margin: 1rem 0;
+        }
+
+        .code-block pre {
+            margin: 0;
+            white-space: pre-wrap;
+        }
+
+        /* Stats Section */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+            padding: 1.5rem;
+            border-radius: 1rem;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: block;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-top: 0.5rem;
+        }
+
+        /* Data Sources */
+        .data-sources {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .data-source {
+            background: var(--bg-secondary);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .data-source h4 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-real {
+            background: #e8f5e8;
+            color: var(--primary-color);
+        }
+
+        .status-simulated {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .status-ai {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 0 1rem;
+            }
+            
+            .section {
+                padding: 1.5rem;
+            }
+        }
+
+        /* Scroll to top */
+        .scroll-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 3rem;
+            height: 3rem;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(1rem);
+        }
+
+        .scroll-top.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .scroll-top:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        /* Table of Contents */
+        .toc {
+            background: var(--bg-secondary);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+
+        .toc h3 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .toc ul {
+            list-style: none;
+        }
+
+        .toc li {
+            padding: 0.25rem 0;
+        }
+
+        .toc a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .toc a:hover {
+            color: var(--primary-color);
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1>
+                    <i class="fas fa-seedling"></i>
+                    CropCalendar
+                </h1>
+                <p class="subtitle">Agricultural Advisory Platform - Technical Documentation</p>
+                <span class="version">v1.0.0 - Professional Edition</span>
+            </div>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <div class="container">
+            <div class="nav-content">
+                <a href="#overview" class="nav-link">Overview</a>
+                <a href="#modules" class="nav-link">Modules</a>
+                <a href="#technology" class="nav-link">Technology Stack</a>
+                <a href="#ai-models" class="nav-link">AI & Models</a>
+                <a href="#data-sources" class="nav-link">Data Sources</a>
+                <a href="#deployment" class="nav-link">Deployment</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main">
+        <div class="container">
+            <div class="toc">
+                <h3><i class="fas fa-list"></i> Table of Contents</h3>
+                <ul>
+                    <li><a href="#overview">Platform Overview</a></li>
+                    <li><a href="#modules">Module Documentation</a></li>
+                    <li><a href="#technology">Core Technology Stack</a></li>
+                    <li><a href="#ai-models">AI Models & Intelligence</a></li>
+                    <li><a href="#data-sources">Data Sources Summary</a></li>
+                    <li><a href="#deployment">Deployment & Infrastructure</a></li>
+                </ul>
+            </div>
+
+            <section id="overview" class="section">
+                <h2 class="section-title">
+                    <i class="fas fa-info-circle"></i>
+                    Platform Overview
+                </h2>
+                <p>CropCalendar is a comprehensive full-stack agricultural advisory application that provides farmers with data-driven insights and tools for optimized farming practices. The platform integrates real-time satellite data, weather information, and AI-powered recommendations to support agricultural decision-making.</p>
+                
+                <div class="stats">
+                    <div class="stat-card">
+                        <span class="stat-number">9</span>
+                        <div class="stat-label">Core Modules</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">50+</span>
+                        <div class="stat-label">Crop Varieties</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">20+</span>
+                        <div class="stat-label">Testing Centers</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">4</span>
+                        <div class="stat-label">Real APIs</div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="modules" class="section">
+                <h2 class="section-title">
+                    <i class="fas fa-cubes"></i>
+                    Module Documentation
+                </h2>
+                
+                <div class="modules-grid">
+                    <div class="module-card">
+                        <div class="module-header">
+                            <div class="module-icon">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <h3 class="module-title">Crop Calendar Module</h3>
+                        </div>
+                        <p class="module-description">Generates personalized crop calendars using satellite data and agricultural intelligence with multi-stage crop timeline generation.</p>
+                        <ul class="feature-list">
+                            <li>Location-based crop recommendations</li>
+                            <li>Satellite-driven planting schedules</li>
+                            <li>Growth stage monitoring</li>
+                            <li>Yield optimization recommendations</li>
+                        </ul>
+                        <div class="tech-stack">
+                            <span class="tech-tag">React TypeScript</span>
+                            <span class="tech-tag">Material-UI</span>
+                            <span class="tech-tag real">NASA MODIS</span>
+                            <span class="tech-tag real">OpenWeather API</span>
+                            <span class="tech-tag ai">Local AI Algorithms</span>
+                        </div>
+                    </div>
+
+                    <div class="module-card">
+                        <div class="module-header">
+                            <div class="module-icon">
+                                <i class="fas fa-cloud-sun"></i>
+                            </div>
+                            <h3 class="module-title">Weather Module</h3>
+                        </div>
+                        <p class="module-description">Comprehensive weather forecasting and agricultural weather analytics with current conditions and 7-day detailed forecast.</p>
+                        <ul class="feature-list">
+                            <li>Real-time weather conditions</li>
+                            <li>Agricultural weather advisories</li>
+                            <li>Weather-based crop recommendations</li>
+                            <li>Climate pattern analysis</li>
+                        </ul>
+                        <div class="tech-stack">
+                            <span class="tech-tag">React TypeScript</span>
+                            <span class="tech-tag">Light Blue Theme</span>
+                            <span class="tech-tag real">OpenWeather API</span>
+                            <span class="tech-tag">CSS Animations</span>
+                        </div>
+                    </div>
+
+                    <div class="module-card">
+                        <div class="module-header">
+                            <div class="module-icon">
+                                <i class="fas fa-seedling"></i>
+                            </div>
+                            <h3 class="module-title">Soil Analysis Module</h3>
+                        </div>
+                        <p class="module-description">Satellite-based soil health monitoring and analysis for precision agriculture with real-time moisture monitoring.</p>
+                        <ul class="feature-list">
+                            <li>Vegetation health indices (NDVI, EVI)</li>
+                            <li>Soil parameter analysis (pH, NPK)</li>
+                            <li>AI-powered soil health recommendations</li>
+                            <li>Satellite imagery integration</li>
+                        </ul>
+                        <div class="tech-stack">
+                            <span class="tech-tag">Earth-tone Theme</span>
+                            <span class="tech-tag real">Copernicus Sentinel Hub</span>
+                            <span class="tech-tag ai">Soil Health AI</span>
+                            <span class="tech-tag simulated">Fallback Calculations</span>
+                        </div>
+                    </div>
+
+                    <div class="module-card">
+                        <div class="module-header">
+                            <div class="module-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <h3 class="module-title">Mandi Data Module</h3>
+                        </div>
+                        <p class="module-description">Real-time agricultural market prices and trading information with live mandi prices and trend analysis.</p>
+                        <ul class="feature-list">
+                            <li>Live market prices</li>
+                            <li>Price trend analysis</li>
+                            <li>Market demand insights</li>
+                            <li>Trading recommendations</li>
+                        </ul>
+                        <div class="tech-stack">
+                            <span class="tech-tag">Material-UI</span>
+                            <span class="tech-tag real">Government Mandi APIs</span>
+                            <span class="tech-tag">Price Analytics</span>
+                            <span class="tech-tag real">Live Market Data</span>
+                        </div>
+                    </div>
+
+                    <div class="module-card">
+                        <div class="module-header">
+                            <div class="module-icon">
+                                <i class="fas fa-university"></i>
+                            </div>
+                            <h3 class="module-title">Government Schemes</h3>
+                        </div>
+                        <p class="module-description">Information about agricultural subsidies, schemes, and government support programs with eligibility checking.</p>
+                        <ul class="feature-list">
+                            <li>Scheme eligibility checker</li>
+                            <li>Application guidance</li>
+                            <li>Document requirements</li>
+                            <li>Regional scheme information</li>
+                        </ul>
+                        <div class="tech-stack">
+                            <span class="tech-tag">React TypeScript</span>
+                            <span class="tech-tag simulated">Scheme Database</span>
+                            <span class="tech-tag">Eligibility Logic</span>
+                            <span class="tech-tag">Form Generators</span>
+                        </div>
+                    </div>
+
+                    <div class="module-card">
+                        <div class="module-header">
+                            <div class="module-icon">
+                                <i class="fas fa-leaf"></i>
+                            </div>
+                            <h3 class="module-title">Sustainable Practices</h3>
+                        </div>
+                        <p class="module-description">Eco-friendly farming practices and sustainability recommendations with environmental impact assessment.</p>
+                        <ul class="feature-list">
+                            <li>Sustainable farming techniques</li>
+                            <li>Environmental impact assessment</li>
+                            <li>Resource optimization</li>
+                            <li>Carbon footprint calculation</li>
+                        </ul>
+                        <div class="tech-stack">
+                            <span class="tech-tag">Green Theme</span>
+                            <span class="tech-tag simulated">Best Practices DB</span>
+                            <span class="tech-tag ai">Environmental Models</span>
+                            <span class="tech-tag">Sustainability Metrics</span>
+                        </div>
+                    </div>
+
+                    <div class="module-card">
+                        <div class="module-header">
+                            <div class="module-icon">
+                                <i class="fas fa-calculator"></i>
+                            </div>
+                            <h3 class="module-title">Debt Counseling</h3>
+                        </div>
+                        <p class="module-description">Financial advisory and debt management for farmers with AI-powered debt analysis and financial health scoring.</p>
+                        <ul class="feature-list">
+                            <li>Debt analysis and assessment</li>
+                            <li>Financial health scoring</li>
+                            <li>Loan restructuring advice</li>
+                            <li>Expert advisor consultation</li>
+                        </ul>
+                        <div class="tech-stack">
+                            <span class="tech-tag">Professional Theme</span>
+                            <span class="tech-tag ai">Financial AI Analysis</span>
+                            <span class="tech-tag ai">Risk Assessment</span>
+                            <span class="tech-tag simulated">Advisor Profiles</span>
+                        </div>
+                    </div>
+
+                    <div class="module-card">
+                        <div class="module-header">
+                            <div class="module-icon">
+                                <i class="fas fa-vials"></i>
+                            </div>
+                            <h3 class="module-title">Soil Test Booking</h3>
+                        </div>
+                        <p class="module-description">Laboratory soil testing appointment booking and management with location-based testing center selection.</p>
+                        <ul class="feature-list">
+                            <li>Testing center location and selection</li>
+                            <li>Appointment scheduling</li>
+                            <li>Sample collection coordination</li>
+                            <li>Digital soil health cards</li>
+                        </ul>
+                        <div class="tech-stack">
+                            <span class="tech-tag">Agricultural Theme</span>
+                            <span class="tech-tag simulated">20+ Testing Centers</span>
+                            <span class="tech-tag">GPS Integration</span>
+                            <span class="tech-tag">Scheduling System</span>
+                        </div>
+                    </div>
+
+                    <div class="module-card">
+                        <div class="module-header">
+                            <div class="module-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <h3 class="module-title">SOS Emergency</h3>
+                        </div>
+                        <p class="module-description">Emergency agricultural support and crisis management with real-time alert system and expert consultation.</p>
+                        <ul class="feature-list">
+                            <li>Emergency contact system</li>
+                            <li>Crisis reporting</li>
+                            <li>Expert emergency consultation</li>
+                            <li>Community alert system</li>
+                        </ul>
+                        <div class="tech-stack">
+                            <span class="tech-tag">Alert Theme</span>
+                            <span class="tech-tag simulated">Emergency Contacts</span>
+                            <span class="tech-tag">24/7 Support</span>
+                            <span class="tech-tag">Expert Network</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="technology" class="section">
+                <h2 class="section-title">
+                    <i class="fas fa-cogs"></i>
+                    Core Technology Stack
+                </h2>
+                
+                <div class="data-sources">
+                    <div class="data-source">
+                        <h4><i class="fab fa-react"></i> Frontend Architecture</h4>
+                        <div class="code-block">
+                            <pre>React 18 with TypeScript
+Material-UI (MUI) v5+ with custom themes
+React Router for navigation
+React Context API for state management
+Axios for API communication
+CSS-in-JS with styled components
+Responsive design with mobile-first approach</pre>
+                        </div>
+                    </div>
+                    
+                    <div class="data-source">
+                        <h4><i class="fas fa-server"></i> Backend Architecture</h4>
+                        <div class="code-block">
+                            <pre>Node.js with Express.js framework
+RESTful API design
+JSON-based data storage
+Express-validator for input validation
+CORS enabled for cross-origin requests
+Modular service architecture
+Environment-based configuration</pre>
+                        </div>
+                    </div>
+                    
+                    <div class="data-source">
+                        <h4><i class="fas fa-plug"></i> External APIs & Services</h4>
+                        <div class="code-block">
+                            <pre>Real APIs:
+  • OpenWeather API: Weather data and forecasting
+  • Copernicus Sentinel Hub: Satellite imagery
+  • Indian Government APIs: Mandi price data
+
+Simulated APIs:
+  • NASA MODIS: Vegetation indices (fallback)
+  • Soil parameters: Advanced calculations
+  • Market trends: Price prediction models</pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="ai-models" class="section">
+                <h2 class="section-title">
+                    <i class="fas fa-robot"></i>
+                    AI Models & Intelligence
+                </h2>
+                
+                <div class="data-sources">
+                    <div class="data-source">
+                        <h4><i class="fas fa-brain"></i> Agricultural Intelligence</h4>
+                        <ul class="feature-list">
+                            <li><strong>Crop Selection AI:</strong> Location and climate-based crop recommendations</li>
+                            <li><strong>Calendar Optimization:</strong> AI-driven planting and harvesting schedules</li>
+                            <li><strong>Yield Prediction:</strong> Historical data and satellite image analysis</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="data-source">
+                        <h4><i class="fas fa-microscope"></i> Soil Health AI</h4>
+                        <ul class="feature-list">
+                            <li><strong>Health Scoring:</strong> Multi-parameter soil assessment algorithms</li>
+                            <li><strong>Vegetation Analysis:</strong> NDVI and EVI interpretation</li>
+                            <li><strong>Recommendation Engine:</strong> Personalized soil improvement advice</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="data-source">
+                        <h4><i class="fas fa-chart-pie"></i> Financial Intelligence</h4>
+                        <ul class="feature-list">
+                            <li><strong>Debt Analysis AI:</strong> Financial health scoring algorithms</li>
+                            <li><strong>Risk Assessment:</strong> Multi-factor risk evaluation</li>
+                            <li><strong>Recommendation System:</strong> Personalized financial advice</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="data-source">
+                        <h4><i class="fas fa-cloud-rain"></i> Weather Intelligence</h4>
+                        <ul class="feature-list">
+                            <li><strong>Agricultural Weather:</strong> Crop-specific weather advisories</li>
+                            <li><strong>Pattern Recognition:</strong> Climate trend analysis</li>
+                            <li><strong>Risk Alerts:</strong> Weather-based farming warnings</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="data-sources" class="section">
+                <h2 class="section-title">
+                    <i class="fas fa-database"></i>
+                    Data Sources Summary
+                </h2>
+                
+                <div class="data-sources">
+                    <div class="data-source">
+                        <h4>
+                            <i class="fas fa-check-circle" style="color: var(--secondary-color);"></i>
+                            Real Data Sources
+                            <span class="status-badge status-real">LIVE</span>
+                        </h4>
+                        <ul class="feature-list">
+                            <li><strong>OpenWeather API</strong> - Weather and climate data</li>
+                            <li><strong>Copernicus Sentinel Hub</strong> - Satellite imagery (configured)</li>
+                            <li><strong>Indian Mandi APIs</strong> - Real-time market prices</li>
+                            <li><strong>Government Databases</strong> - Agricultural schemes information</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="data-source">
+                        <h4>
+                            <i class="fas fa-cog" style="color: #1565c0;"></i>
+                            Simulated/Enhanced Data
+                            <span class="status-badge status-simulated">ENHANCED</span>
+                        </h4>
+                        <ul class="feature-list">
+                            <li><strong>Crop Database</strong> - 50+ crops with comprehensive growth data</li>
+                            <li><strong>Soil Parameters</strong> - Advanced calculation algorithms</li>
+                            <li><strong>Financial Models</strong> - Debt analysis and scoring</li>
+                            <li><strong>Expert Networks</strong> - Advisor profiles and consultation data</li>
+                            <li><strong>Testing Centers</strong> - Laboratory and facility information</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="data-source">
+                        <h4>
+                            <i class="fas fa-lightbulb" style="color: #e65100;"></i>
+                            AI-Generated Insights
+                            <span class="status-badge status-ai">AI POWERED</span>
+                        </h4>
+                        <ul class="feature-list">
+                            <li><strong>Crop Recommendations</strong> - Location-based suggestions</li>
+                            <li><strong>Financial Advice</strong> - Personalized debt management</li>
+                            <li><strong>Soil Health Scores</strong> - Multi-parameter assessment</li>
+                            <li><strong>Sustainability Metrics</strong> - Environmental impact calculations</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="deployment" class="section">
+                <h2 class="section-title">
+                    <i class="fas fa-rocket"></i>
+                    Deployment & Infrastructure
+                </h2>
+                
+                <div class="data-sources">
+                    <div class="data-source">
+                        <h4><i class="fas fa-laptop-code"></i> Development Environment</h4>
+                        <ul class="feature-list">
+                            <li><strong>Frontend:</strong> React development server (port 3001)</li>
+                            <li><strong>Backend:</strong> Node.js Express server (port 5001)</li>
+                            <li><strong>Memory Optimization:</strong> Configured for large-scale React applications</li>
+                            <li><strong>Error Handling:</strong> Comprehensive error boundaries and validation</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="data-source">
+                        <h4><i class="fas fa-cloud"></i> Production Considerations</h4>
+                        <ul class="feature-list">
+                            <li><strong>Scalability:</strong> Modular architecture for horizontal scaling</li>
+                            <li><strong>API Rate Limiting:</strong> Configured for external API usage</li>
+                            <li><strong>Caching:</strong> Intelligent data caching for performance</li>
+                            <li><strong>Security:</strong> Input validation and sanitization throughout</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div style="background: var(--bg-tertiary); padding: 2rem; border-radius: 1rem; margin-top: 2rem; border-left: 4px solid var(--secondary-color);">
+                    <h4 style="color: var(--primary-color); margin-bottom: 1rem;">
+                        <i class="fas fa-info-circle"></i> Platform Summary
+                    </h4>
+                    <p style="font-size: 1.1rem; line-height: 1.6;">
+                        This comprehensive platform provides farmers with a complete digital toolkit for modern, data-driven agriculture, 
+                        combining real-time data sources with AI-powered insights for optimal farming decisions. The modular architecture 
+                        ensures scalability and maintainability while delivering a seamless user experience across all agricultural workflows.
+                    </p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <button class="scroll-top" onclick="scrollToTop()">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+
+    <script>
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Scroll to top button
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // Show/hide scroll to top button
+        window.addEventListener('scroll', function() {
+            const scrollTop = document.querySelector('.scroll-top');
+            if (window.pageYOffset > 300) {
+                scrollTop.classList.add('visible');
+            } else {
+                scrollTop.classList.remove('visible');
+            }
+        });
+
+        // Intersection Observer for nav highlighting
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    navLinks.forEach(link => {
+                        link.style.color = 'var(--text-secondary)';
+                        link.style.background = 'transparent';
+                    });
+                    const activeLink = document.querySelector(`a[href="#${entry.target.id}"]`);
+                    if (activeLink) {
+                        activeLink.style.color = 'var(--primary-color)';
+                        activeLink.style.background = 'var(--bg-tertiary)';
+                    }
+                }
+            });
+        }, {
+            threshold: 0.3
+        });
+
+        sections.forEach(section => {
+            observer.observe(section);
+        });
+
+        // Add loading animation
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.module-card, .stat-card, .data-source');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html>
 
         .sidebar h1 {
             font-size: 1.4rem;

@@ -22,5 +22,12 @@
   },
   "include": [
     "src"
+  ],
+  "exclude": [
+    "node_modules",
+    "build",
+    "../backend/data/mandi_model.json",
+    "../backend/data/mandi_training_data.json",
+    "**/*.large.json"
   ]
 }

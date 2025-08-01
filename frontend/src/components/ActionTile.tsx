@@ -7,7 +7,7 @@ interface ActionTileProps {
   subtitle?: string;
   icon: React.ReactNode;
   onClick: () => void;
-  color?: 'primary' | 'secondary' | 'info' | 'warning' | 'success' | 'earth' | 'emergency' | 'finance' | 'government';
+  color?: 'primary' | 'secondary' | 'info' | 'warning' | 'success' | 'earth' | 'emergency' | 'finance' | 'government' | 'satellite';
   size?: 'sm' | 'md' | 'lg';
   disabled?: boolean;
   badge?: string | number;
@@ -126,8 +126,17 @@ const ActionTile: React.FC<ActionTileProps> = ({
         text: '#BF360C',
         shadow: 'rgba(255, 87, 34, 0.3)',
       },
+      satellite: {
+        gradient: 'linear-gradient(135deg, #607D8B 0%, #78909C 50%, #90A4AE 100%)',
+        bg: 'rgba(96, 125, 139, 0.08)',
+        hover: 'rgba(96, 125, 139, 0.15)',
+        border: 'rgba(96, 125, 139, 0.3)',
+        icon: '#37474F',
+        text: '#263238',
+        shadow: 'rgba(96, 125, 139, 0.3)',
+      },
     };
-    return colorMap[color];
+    return colorMap[color] || colorMap.primary; // Fallback to primary if color not found
   };
 
   const colorScheme = getColorScheme();

@@ -13,6 +13,7 @@ const weatherRoutes = require('./routes/weather');
 const governmentSchemesRoutes = require('./routes/governmentSchemes');
 const mandiDataRoutes = require('./routes/mandiData');
 const debtCounselingRoutes = require('./routes/debtCounseling');
+const soilAnalysisRoutes = require('./routes/soilAnalysis');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -34,6 +35,9 @@ app.use('/api/weather', weatherRoutes);
 app.use('/api/government-schemes', governmentSchemesRoutes);
 app.use('/api/mandi-data', mandiDataRoutes);
 app.use('/api/debt-counseling', debtCounselingRoutes);
+app.use('/api/soil', soilAnalysisRoutes);
+app.use('/api/locations', soilAnalysisRoutes);
+app.use('/api/sentinel', soilAnalysisRoutes);
 
 // Health check endpoint
 app.get('/health', (req, res) => {

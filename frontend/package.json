@@ -21,6 +21,8 @@
     "axios": "^1.10.0",
     "date-fns": "^4.1.0",
     "dayjs": "^1.11.13",
+    "express": "^5.1.0",
+    "http-proxy-middleware": "^3.0.5",
     "leaflet": "^1.9.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
@@ -33,6 +35,10 @@
   },
   "scripts": {
     "start": "react-scripts start",
+    "start:3001": "node launch-frontend.js",
+    "start-dev": "node start-dev.js",
+    "start-proxy": "node proxy-server.js",
+    "start-static": "node static-server.js",
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
@@ -54,5 +60,8 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "devDependencies": {
+    "@craco/craco": "^7.1.0"
   }
 }

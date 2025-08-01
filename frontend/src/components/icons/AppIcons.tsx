@@ -69,6 +69,22 @@ export const CropCalendarIcon: React.FC<SvgIconProps> = (props) => (
   </CustomIcon>
 );
 
+export const SoilAnalysisIcon: React.FC<SvgIconProps> = (props) => (
+  <CustomIcon gradient {...props}>
+    <circle cx="12" cy="12" r="10" fill="currentColor" opacity="0.1"/>
+    <path d="M2 17L6 13L10 17L18 9L22 13" 
+          stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+    <path d="M3 19H21V21H3V19Z" fill="currentColor" opacity="0.3"/>
+    <circle cx="6" cy="13" r="2" fill="currentColor"/>
+    <circle cx="10" cy="17" r="2" fill="currentColor"/>
+    <circle cx="18" cy="9" r="2" fill="currentColor"/>
+    <path d="M8 3C8 3 11 4 11 7S8 11 8 11S5 8 5 7S8 3 8 3Z" 
+          fill="currentColor" opacity="0.5"/>
+    <path d="M16 5C16 5 18 6 18 8S16 11 16 11S14 9 14 8S16 5 16 5Z" 
+          fill="currentColor" opacity="0.4"/>
+  </CustomIcon>
+);
+
 // Weather Icons with Blue Theme
 export const WeatherSunnyIcon: React.FC<SvgIconProps> = (props) => (
   <CustomIcon {...props}>
@@ -725,6 +741,7 @@ export const AppIcons = {
   // Agriculture
   Agriculture: AgricultureIcon,
   CropCalendar: CropCalendarIcon,
+  SoilAnalysis: SoilAnalysisIcon,
   
   // Weather
   WeatherSunny: WeatherSunnyIcon,

@@ -14,6 +14,8 @@ import WeatherPage from './pages/WeatherPage';
 import GovernmentSchemesPage from './pages/GovernmentSchemesPage';
 import MandiDataPage from './pages/MandiDataPage';
 import DebtCounselingPage from './pages/DebtCounselingPage';
+import SoilAnalysisPage from './pages/SoilAnalysisPage';
+import SoilTestBookingPage from './pages/SoilTestBookingPage';
 import { CropCalendarProvider } from './context/CropCalendarContext';
 import { agriculturalTheme } from './theme/theme';
 
@@ -39,6 +41,8 @@ function App() {
                   <Route path="/government-schemes" element={<GovernmentSchemesPage />} />
                   <Route path="/mandi-data" element={<MandiDataPage />} />
                   <Route path="/debt-counseling" element={<DebtCounselingPage />} />
+                  <Route path="/soil-analysis" element={<SoilAnalysisPage />} />
+                  <Route path="/soil-test-booking" element={<SoilTestBookingPage />} />
                 </Routes>
               </main>
             </div>

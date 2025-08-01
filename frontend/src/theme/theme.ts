@@ -65,51 +65,51 @@ const designTokens = {
       900: '#3E2723',
     },
     
-    // Weather-specific blue theme
+    // Weather-specific bright light theme
     weather: {
-      50: '#E3F2FD',   // Very light sky blue
-      100: '#BBDEFB',  // Light sky blue
-      200: '#90CAF9',  // Sky blue
-      300: '#64B5F6',  // Bright sky blue
-      400: '#42A5F5',  // Clear sky blue
-      500: '#2196F3',  // Primary blue
-      600: '#1E88E5',  // Deep sky blue
-      700: '#1976D2',  // Ocean blue
-      800: '#1565C0',  // Deep ocean blue
-      900: '#0D47A1',  // Midnight blue
+      50: '#F0F9FF',   // Ultra light sky blue
+      100: '#E0F2FE',  // Very light sky blue
+      200: '#BAE6FD',  // Light cyan blue
+      300: '#7DD3FC',  // Bright cyan
+      400: '#38BDF8',  // Sky cyan
+      500: '#0EA5E9',  // Primary bright blue
+      600: '#0284C7',  // Medium bright blue
+      700: '#0369A1',  // Darker blue (but still bright)
+      800: '#075985',  // Deep blue
+      900: '#0C4A6E',  // Darkest blue
     },
     
-    // Weather condition colors
+    // Weather condition colors - bright and light
     weatherConditions: {
       sunny: {
-        primary: '#FFA726',    // Warm orange
-        secondary: '#FFB74D',  // Light orange
-        background: '#FFF8E1', // Very light yellow
-        gradient: 'linear-gradient(135deg, #FFE082 0%, #FFA726 100%)',
+        primary: '#FBBF24',    // Bright yellow-orange
+        secondary: '#FCD34D',  // Golden yellow
+        background: '#FFFBEB', // Very light cream
+        gradient: 'linear-gradient(135deg, #FEF3C7 0%, #FBBF24 100%)',
       },
       cloudy: {
-        primary: '#78909C',    // Blue grey
-        secondary: '#90A4AE',  // Light blue grey
-        background: '#F5F5F5', // Light grey
-        gradient: 'linear-gradient(135deg, #CFD8DC 0%, #78909C 100%)',
+        primary: '#94A3B8',    // Light slate blue
+        secondary: '#CBD5E1',  // Very light slate
+        background: '#F8FAFC', // Off white
+        gradient: 'linear-gradient(135deg, #F1F5F9 0%, #94A3B8 100%)',
       },
       rainy: {
-        primary: '#5C6BC0',    // Indigo
-        secondary: '#7986CB',  // Light indigo
-        background: '#E8EAF6', // Very light indigo
-        gradient: 'linear-gradient(135deg, #C5CAE9 0%, #5C6BC0 100%)',
+        primary: '#3B82F6',    // Bright blue
+        secondary: '#60A5FA',  // Light bright blue
+        background: '#EFF6FF', // Very light blue
+        gradient: 'linear-gradient(135deg, #DBEAFE 0%, #3B82F6 100%)',
       },
       stormy: {
-        primary: '#5D4037',    // Dark brown
-        secondary: '#8D6E63',  // Brown
-        background: '#EFEBE9', // Very light brown
-        gradient: 'linear-gradient(135deg, #D7CCC8 0%, #5D4037 100%)',
+        primary: '#6366F1',    // Bright indigo
+        secondary: '#8B5CF6',  // Light purple
+        background: '#F0F9FF', // Very light blue
+        gradient: 'linear-gradient(135deg, #E0E7FF 0%, #6366F1 100%)',
       },
       snowy: {
-        primary: '#42A5F5',    // Light blue
-        secondary: '#64B5F6',  // Lighter blue
-        background: '#E3F2FD', // Very light blue
-        gradient: 'linear-gradient(135deg, #E1F5FE 0%, #42A5F5 100%)',
+        primary: '#06B6D4',    // Bright cyan
+        secondary: '#67E8F9',  // Light cyan
+        background: '#F0FDFF', // Very light cyan
+        gradient: 'linear-gradient(135deg, #CFFAFE 0%, #06B6D4 100%)',
       },
     }
   },

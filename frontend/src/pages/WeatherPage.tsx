@@ -23,7 +23,11 @@ import {
   Autocomplete,
   Fab,
   useTheme,
-  useMediaQuery
+  useMediaQuery,
+  Skeleton,
+  Badge,
+  LinearProgress,
+  Tooltip
 } from '@mui/material';
 import {
   CalendarToday,
@@ -32,11 +36,23 @@ import {
   ArrowDownward,
   MyLocation,
   Edit,
-  WbTwilight
+  WbTwilight,
+  Cloud,
+  WbSunny,
+  Grain,
+  Air,
+  Thermostat,
+  Opacity,
+  Visibility,
+  Compress,
+  Navigation,
+  Brightness6,
+  Schedule,
+  FlashOn,
+  WaterDrop
 } from '@mui/icons-material';
 import { CropCalendarAPI } from '../services/api';
 import { WeatherThemeProvider } from '../theme/WeatherThemeProvider';
-import { weatherStyles } from '../theme/weatherTheme';
 import {
   WeatherSunnyIcon,
   WeatherCloudyIcon,
@@ -81,11 +97,7 @@ const POPULAR_CITIES = [
   { name: 'Kolkata', country: 'India', latitude: 22.5726, longitude: 88.3639 },
   { name: 'Hyderabad', country: 'India', latitude: 17.3850, longitude: 78.4867 },
   { name: 'Pune', country: 'India', latitude: 18.5204, longitude: 73.8567 },
-  { name: 'Ahmedabad', country: 'India', latitude: 23.0225, longitude: 72.5714 },
-  { name: 'New York', country: 'USA', latitude: 40.7128, longitude: -74.0060 },
-  { name: 'London', country: 'UK', latitude: 51.5074, longitude: -0.1278 },
-  { name: 'Tokyo', country: 'Japan', latitude: 35.6762, longitude: 139.6503 },
-  { name: 'Sydney', country: 'Australia', latitude: -33.8688, longitude: 151.2093 }
+  { name: 'Ahmedabad', country: 'India', latitude: 23.0225, longitude: 72.5714 }
 ];
 
 function TabPanel(props: TabPanelProps) {
@@ -251,47 +263,198 @@ const WeatherPage: React.FC = () => {
       sx: { 
         fontSize: iconSize,
         filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.2))',
-        transition: 'all 0.3s ease'
+        transition: 'all 0.3s ease',
+        animation: 'float 3s ease-in-out infinite',
+        '@keyframes float': {
+          '0%, 100%': { transform: 'translateY(0px)' },
+          '50%': { transform: 'translateY(-4px)' }
+        }
       } 
     };
     
     switch (iconCode?.slice(0, 2)) {
-      case '01': return <WeatherSunnyIcon {...iconProps} />;
-      case '02': return <WeatherCloudyIcon {...iconProps} />;
+      case '01': return (
+        <Box sx={{ position: 'relative', display: 'inline-block' }}>
+          <WbSunny {...iconProps} sx={{
+            ...iconProps.sx,
+            color: '#FFB74D',
+            animation: 'sunshine 4s ease-in-out infinite',
+            '@keyframes sunshine': {
+              '0%, 100%': { transform: 'rotate(0deg) scale(1)', filter: 'drop-shadow(0 0 10px rgba(255, 183, 77, 0.6))' },
+              '50%': { transform: 'rotate(180deg) scale(1.1)', filter: 'drop-shadow(0 0 20px rgba(255, 183, 77, 0.8))' }
+            }
+          }} />
+        </Box>
+      );
+      case '02': return <WeatherCloudyIcon {...iconProps} sx={{ ...iconProps.sx, color: '#90A4AE' }} />;
       case '03':
-      case '04': return <WeatherCloudyIcon {...iconProps} />;
+      case '04': return <Cloud {...iconProps} sx={{ ...iconProps.sx, color: '#78909C' }} />;
       case '09':
-      case '10': return <WeatherRainyIcon {...iconProps} />;
-      case '11': return <WeatherStormyIcon {...iconProps} />;
-      case '13': return <WeatherSnowyIcon {...iconProps} />;
-      default: return <WeatherSunnyIcon {...iconProps} />;
+      case '10': return (
+        <Box sx={{ position: 'relative', display: 'inline-block' }}>
+          <WeatherRainyIcon {...iconProps} sx={{ ...iconProps.sx, color: '#42A5F5' }} />
+          <Box sx={{
+            position: 'absolute',
+            top: '60%',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            width: 2,
+            height: 8,
+            background: 'linear-gradient(180deg, transparent 0%, #42A5F5 50%, transparent 100%)',
+            animation: 'rain 1.5s ease-in-out infinite',
+            '@keyframes rain': {
+              '0%': { opacity: 0, transform: 'translateX(-50%) translateY(-10px)' },
+              '50%': { opacity: 1, transform: 'translateX(-50%) translateY(0px)' },
+              '100%': { opacity: 0, transform: 'translateX(-50%) translateY(10px)' }
+            }
+          }} />
+          <Box sx={{
+            position: 'absolute',
+            top: '60%',
+            left: '30%',
+            transform: 'translateX(-50%)',
+            width: 1.5,
+            height: 6,
+            background: 'linear-gradient(180deg, transparent 0%, #42A5F5 50%, transparent 100%)',
+            animation: 'rain 1.5s ease-in-out infinite 0.2s',
+            '@keyframes rain': {
+              '0%': { opacity: 0, transform: 'translateX(-50%) translateY(-8px)' },
+              '50%': { opacity: 1, transform: 'translateX(-50%) translateY(0px)' },
+              '100%': { opacity: 0, transform: 'translateX(-50%) translateY(8px)' }
+            }
+          }} />
+          <Box sx={{
+            position: 'absolute',
+            top: '60%',
+            left: '70%',
+            transform: 'translateX(-50%)',
+            width: 1.5,
+            height: 6,
+            background: 'linear-gradient(180deg, transparent 0%, #42A5F5 50%, transparent 100%)',
+            animation: 'rain 1.5s ease-in-out infinite 0.4s',
+            '@keyframes rain': {
+              '0%': { opacity: 0, transform: 'translateX(-50%) translateY(-8px)' },
+              '50%': { opacity: 1, transform: 'translateX(-50%) translateY(0px)' },
+              '100%': { opacity: 0, transform: 'translateX(-50%) translateY(8px)' }
+            }
+          }} />
+        </Box>
+      );
+      case '11': return (
+        <Box sx={{ position: 'relative', display: 'inline-block' }}>
+          <WeatherStormyIcon {...iconProps} sx={{
+            ...iconProps.sx,
+            color: '#5C6BC0',
+            animation: 'storm 2s ease-in-out infinite',
+            '@keyframes storm': {
+              '0%, 100%': { transform: 'scale(1)', filter: 'drop-shadow(0 0 5px rgba(92, 107, 192, 0.5))' },
+              '50%': { transform: 'scale(1.05)', filter: 'drop-shadow(0 0 15px rgba(92, 107, 192, 0.8))' }
+            }
+          }} />
+          <FlashOn sx={{
+            position: 'absolute',
+            top: '20%',
+            right: '10%',
+            fontSize: size === 'large' ? 16 : size === 'medium' ? 12 : 8,
+            color: '#FFF176',
+            animation: 'lightning 3s ease-in-out infinite',
+            '@keyframes lightning': {
+              '0%, 90%, 100%': { opacity: 0 },
+              '5%, 15%': { opacity: 1 }
+            }
+          }} />
+        </Box>
+      );
+      case '13': return <WeatherSnowyIcon {...iconProps} sx={{ ...iconProps.sx, color: '#E1F5FE' }} />;
+      default: return <WeatherSunnyIcon {...iconProps} sx={{ ...iconProps.sx, color: '#FFB74D' }} />;
     }
   };
 
-  const formatTemperature = (temp: number) => `${temp}°C`;
+  const formatTemperature = (temp: number) => `${Math.round(temp)}°C`;
 
   const getCurrentWeatherCard = () => {
     if (!weatherData.current) {
-      console.warn('⚠️ No current weather data available');
-      return null;
+      return (
+        <Card sx={{ 
+          background: `linear-gradient(135deg, rgba(227, 242, 253, 0.95) 0%, rgba(187, 222, 251, 0.98) 100%)`,
+          mb: 4,
+          borderRadius: 4,
+          border: '1px solid rgba(144, 202, 249, 0.3)',
+          boxShadow: '0 8px 32px rgba(144, 202, 249, 0.2)',
+          backdropFilter: 'blur(20px)',
+          position: 'relative',
+          overflow: 'hidden'
+        }}>
+          <CardContent sx={{ textAlign: 'center', py: 6 }}>
+            <Box sx={{ position: 'relative' }}>
+              <CircularProgress 
+                size={60} 
+                thickness={4}
+                sx={{ 
+                  color: '#42A5F5',
+                  animation: 'pulse 2s ease-in-out infinite',
+                  '@keyframes pulse': {
+                    '0%': { opacity: 1 },
+                    '50%': { opacity: 0.4 },
+                    '100%': { opacity: 1 }
+                  }
+                }} 
+              />
+              <Box sx={{
+                position: 'absolute',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+                width: 80,
+                height: 80,
+                borderRadius: '50%',
+                background: 'linear-gradient(135deg, rgba(66, 165, 245, 0.1), rgba(144, 202, 249, 0.05))',
+                animation: 'ripple 2s ease-in-out infinite',
+                '@keyframes ripple': {
+                  '0%': { transform: 'translate(-50%, -50%) scale(0.8)', opacity: 1 },
+                  '100%': { transform: 'translate(-50%, -50%) scale(1.4)', opacity: 0 }
+                }
+              }} />
+            </Box>
+            <Typography variant="h6" sx={{ 
+              mt: 3, 
+              background: 'linear-gradient(135deg, #1565C0 0%, #42A5F5 100%)',
+              backgroundClip: 'text',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              fontWeight: 600
+            }}>
+              Loading weather data...
+            </Typography>
+            <Typography variant="body2" sx={{ 
+              color: 'rgba(21, 101, 192, 0.7)',
+              mt: 1,
+              fontWeight: 500
+            }}>
+              Fetching latest atmospheric conditions
+            </Typography>
+          </CardContent>
+        </Card>
+      );
     }
 
     const current = weatherData.current;
-    
-    // Debug logging
+    const isDay = current.weather?.icon?.includes('d');
     
     return (
-      <Card className="current-weather" sx={{ 
+      <Card sx={{ 
         background: `linear-gradient(135deg, 
-          ${weatherStyles.backgroundGradients.default} 0%, 
-          rgba(33, 150, 243, 0.9) 50%, 
-          rgba(21, 101, 192, 0.95) 100%)`,
+          ${isDay 
+            ? 'rgba(144, 202, 249, 0.95) 0%, rgba(100, 181, 246, 0.98) 50%, rgba(66, 165, 245, 1) 100%'
+            : 'rgba(63, 81, 181, 0.95) 0%, rgba(48, 63, 159, 0.98) 50%, rgba(26, 35, 126, 1) 100%'
+          })`,
         color: '#ffffff',
-        mb: { xs: 2, sm: 3 },
-        borderRadius: { xs: 2, sm: 3, md: 4 },
-        boxShadow: '0 8px 32px rgba(33, 150, 243, 0.3)',
+        mb: 4,
+        borderRadius: 4,
+        boxShadow: `0 16px 48px ${isDay ? 'rgba(66, 165, 245, 0.25)' : 'rgba(26, 35, 126, 0.3)'}`,
         position: 'relative',
         overflow: 'hidden',
+        border: '1px solid rgba(255, 255, 255, 0.2)',
         '&::before': {
           content: '""',
           position: 'absolute',
@@ -299,134 +462,144 @@ const WeatherPage: React.FC = () => {
           left: 0,
           right: 0,
           bottom: 0,
-          background: 'url("data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.05"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")',
-          opacity: 0.1,
-          pointerEvents: 'none'
+          background: isDay 
+            ? 'radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.15) 0%, transparent 50%), radial-gradient(circle at 70% 80%, rgba(255, 235, 59, 0.1) 0%, transparent 50%)'
+            : 'radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.08) 0%, transparent 40%), radial-gradient(circle at 80% 70%, rgba(63, 81, 181, 0.3) 0%, transparent 50%)',
+          pointerEvents: 'none',
+          animation: 'atmosphericFlow 8s ease-in-out infinite',
+          '@keyframes atmosphericFlow': {
+            '0%, 100%': { transform: 'translateX(0) scale(1)' },
+            '50%': { transform: 'translateX(10px) scale(1.02)' }
+          }
         }
       }}>
-        <CardContent sx={{ p: { xs: 2, sm: 3, md: 4 }, position: 'relative', zIndex: 1 }}>
+        <CardContent sx={{ p: 4, position: 'relative', zIndex: 1 }}>
+          {/* Enhanced Header Section */}
           <Box sx={{ 
             display: 'flex', 
             flexDirection: { xs: 'column', sm: 'row' },
             justifyContent: 'space-between', 
-            alignItems: { xs: 'flex-start', sm: 'flex-start' }, 
-            mb: { xs: 2, sm: 3, md: 4 },
-            gap: { xs: 2, sm: 0 }
+            alignItems: { xs: 'flex-start', sm: 'center' }, 
+            mb: 4,
+            gap: 2
           }}>
-            <Box sx={{ flex: 1, width: { xs: '100%', sm: 'auto' } }}>
+            <Box sx={{ flex: 1 }}>
+              {/* Location Display with Enhanced Animation */}
               <Box sx={{ 
                 display: 'flex', 
-                flexDirection: { xs: 'column', sm: 'row' },
-                alignItems: { xs: 'flex-start', sm: 'center' }, 
-                gap: { xs: 1, sm: 2 }, 
-                mb: { xs: 1.5, sm: 2 },
+                alignItems: 'center', 
+                gap: 1.5, 
+                mb: 2,
                 flexWrap: 'wrap'
               }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <LocationIcon className="weather-icon-white" sx={{ fontSize: { xs: 20, sm: 24 }, opacity: 0.9 }} />
-                  <Typography variant={isMobile ? 'h6' : 'h5'} className="weather-current-text" sx={{ 
-                    fontWeight: 700,
-                    textShadow: '0 2px 4px rgba(0,0,0,0.3)',
-                    fontSize: { xs: '1.125rem', sm: '1.5rem' }
-                  }}>
-                    {current.location?.name || location.name || 'Unknown Location'}
-                  </Typography>
-                </Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                  {current.location?.country && (
-                    <Chip 
-                      className="weather-chip"
-                      label={current.location.country}
-                      size="small"
-                      sx={{
-                        bgcolor: 'rgba(255,255,255,0.2)',
-                        color: 'white',
-                        fontSize: { xs: '0.6875rem', sm: '0.75rem' },
-                        fontWeight: 600,
-                        backdropFilter: 'blur(10px)',
-                        border: '1px solid rgba(255,255,255,0.3)'
-                      }}
-                    />
-                  )}
+                <LocationIcon sx={{ 
+                  fontSize: 28, 
+                  opacity: 0.95,
+                  animation: 'locationPulse 3s ease-in-out infinite',
+                  '@keyframes locationPulse': {
+                    '0%, 100%': { transform: 'scale(1)', filter: 'drop-shadow(0 0 4px rgba(255,255,255,0.3))' },
+                    '50%': { transform: 'scale(1.1)', filter: 'drop-shadow(0 0 8px rgba(255,255,255,0.5))' }
+                  }
+                }} />
+                <Typography variant="h4" sx={{ 
+                  fontWeight: 800,
+                  textShadow: '0 2px 8px rgba(0,0,0,0.3)',
+                  letterSpacing: '-0.01em',
+                  background: 'linear-gradient(135deg, #ffffff 0%, #e3f2fd 100%)',
+                  backgroundClip: 'text',
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent'
+                }}>
+                  {current.location?.name || location.name || 'Unknown Location'}
+                </Typography>
+                {current.location?.country && (
                   <Chip 
-                    label="LIVE" 
-                    size="small" 
+                    label={current.location.country}
+                    size="medium"
                     sx={{
-                      bgcolor: '#4CAF50',
+                      bgcolor: 'rgba(255,255,255,0.25)',
                       color: 'white',
-                      fontSize: { xs: '0.625rem', sm: '0.7rem' },
                       fontWeight: 700,
-                      animation: 'pulse 2s infinite',
-                      '@keyframes pulse': {
-                        '0%': { opacity: 1 },
-                        '50%': { opacity: 0.7 },
-                        '100%': { opacity: 1 }
+                      backdropFilter: 'blur(15px)',
+                      border: '1px solid rgba(255,255,255,0.3)',
+                      boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+                      transition: 'all 0.3s ease',
+                      '&:hover': {
+                        bgcolor: 'rgba(255,255,255,0.35)',
+                        transform: 'translateY(-1px)',
+                        boxShadow: '0 6px 16px rgba(0,0,0,0.15)'
                       }
                     }}
                   />
-                </Box>
+                )}
               </Box>
               
-              <Typography variant="body2" className="weather-current-text" sx={{ 
-                opacity: 0.8, 
-                mb: 1,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 1,
-                fontSize: { xs: '0.75rem', sm: '0.875rem' }
-              }}>
-                🌍 {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)}
-              </Typography>
+              {/* Coordinates and Last Updated */}
+              <Box sx={{ mb: 3 }}>
+                <Typography variant="body2" sx={{ 
+                  opacity: 0.85, 
+                  mb: 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1,
+                  fontWeight: 500
+                }}>
+                  <Navigation sx={{ fontSize: 16 }} />
+                  {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)}
+                </Typography>
+                
+                <Typography variant="body2" sx={{ 
+                  opacity: 0.85,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1,
+                  fontWeight: 500
+                }}>
+                  <Schedule sx={{ fontSize: 16 }} />
+                  Updated: {new Date(current.lastUpdated || Date.now()).toLocaleTimeString()}
+                </Typography>
+              </Box>
               
-              <Typography variant="body2" className="weather-current-text" sx={{ 
-                opacity: 0.8, 
-                mb: { xs: 2, sm: 3 },
-                display: 'flex',
-                alignItems: 'center',
-                gap: 1,
-                fontSize: { xs: '0.75rem', sm: '0.875rem' }
-              }}>
-                ⏰ Last updated: {new Date(current.lastUpdated).toLocaleTimeString()}
-              </Typography>
-              
-              {/* Main Weather Display */}
+              {/* Main Weather Display with Enhanced Animation */}
               <Box sx={{ 
                 display: 'flex', 
-                flexDirection: { xs: 'column', sm: 'row' },
                 alignItems: 'center', 
-                gap: { xs: 2, sm: 3 }, 
-                mb: { xs: 2, sm: 3 },
-                textAlign: { xs: 'center', sm: 'left' }
+                gap: 4, 
+                mb: 4
               }}>
                 <Box sx={{ 
                   position: 'relative',
                   '& .weather-icon': {
-                    filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3))',
-                    transform: { xs: 'scale(1)', sm: 'scale(1.2)' }
+                    filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.3))',
+                    transform: 'scale(1.3)'
                   }
                 }}>
                   {getWeatherIcon(current.weather?.icon || '01d', 'large')}
                 </Box>
                 <Box>
-                  <Typography variant={isMobile ? 'h3' : 'h2'} className="weather-current-text" sx={{ 
-                    fontWeight: 800, 
-                    lineHeight: 1,
-                    fontSize: { xs: '2.5rem', sm: '3.5rem', md: '4rem', lg: '5rem' },
-                    textShadow: '0 4px 8px rgba(0,0,0,0.3)',
-                    background: 'linear-gradient(45deg, #ffffff 30%, #e3f2fd 90%)',
+                  <Typography variant="h1" sx={{ 
+                    fontWeight: 900, 
+                    lineHeight: 0.9,
+                    textShadow: '0 6px 12px rgba(0,0,0,0.4)',
+                    background: 'linear-gradient(135deg, #ffffff 0%, #e8f4fd 50%, #bbdefb 100%)',
                     backgroundClip: 'text',
                     WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent'
+                    WebkitTextFillColor: 'transparent',
+                    fontSize: { xs: '3.5rem', sm: '4.5rem', md: '5.5rem' },
+                    animation: 'temperatureGlow 4s ease-in-out infinite',
+                    '@keyframes temperatureGlow': {
+                      '0%, 100%': { textShadow: '0 6px 12px rgba(0,0,0,0.4)' },
+                      '50%': { textShadow: '0 8px 20px rgba(255,255,255,0.3), 0 6px 12px rgba(0,0,0,0.4)' }
+                    }
                   }}>
                     {formatTemperature(current.current?.temperature || 0)}
                   </Typography>
-                  <Typography variant={isMobile ? 'body1' : 'h6'} className="weather-current-text" sx={{ 
-                    opacity: 0.9, 
+                  <Typography variant="h5" sx={{ 
+                    opacity: 0.95, 
                     textTransform: 'capitalize',
-                    fontWeight: 500,
-                    mt: { xs: 0.5, sm: 1 },
-                    textShadow: '0 2px 4px rgba(0,0,0,0.3)',
-                    fontSize: { xs: '1rem', sm: '1.25rem' }
+                    fontWeight: 600,
+                    textShadow: '0 2px 6px rgba(0,0,0,0.3)',
+                    mt: 1
                   }}>
                     {current.weather?.description || current.weather?.main || 'Loading...'}
                   </Typography>
@@ -434,237 +607,260 @@ const WeatherPage: React.FC = () => {
               </Box>
             </Box>
             
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-              <IconButton 
-                onClick={fetchWeatherData} 
-                disabled={loading}
-                sx={{ 
-                  color: 'white', 
-                  bgcolor: 'rgba(255,255,255,0.15)',
-                  backdropFilter: 'blur(10px)',
-                  border: '1px solid rgba(255,255,255,0.2)',
-                  '&:hover': {
-                    bgcolor: 'rgba(255,255,255,0.25)',
-                    transform: 'scale(1.05)'
-                  },
-                  transition: 'all 0.3s ease'
-                }}
-              >
-                <RefreshIcon sx={{ 
-                  animation: loading ? 'spin 1s linear infinite' : 'none',
-                  '@keyframes spin': {
-                    '0%': { transform: 'rotate(0deg)' },
-                    '100%': { transform: 'rotate(360deg)' }
-                  }
-                }} />
-              </IconButton>
-              
-              <Chip 
-                className="weather-chip"
-                label={current.source || 'Unknown Source'}
-                size="small"
-                sx={{ 
-                  bgcolor: current.source === 'OpenWeatherMap' ? 'rgba(76, 175, 80, 0.8)' : 'rgba(255, 152, 0, 0.8)',
-                  color: 'white',
-                  fontSize: '0.7rem',
-                  fontWeight: 600,
-                  textAlign: 'center'
-                }}
-              />
-            </Box>
+            {/* Enhanced Refresh Button */}
+            <IconButton 
+              onClick={fetchWeatherData} 
+              disabled={loading}
+              sx={{ 
+                color: 'white', 
+                bgcolor: 'rgba(255,255,255,0.2)',
+                backdropFilter: 'blur(20px)',
+                border: '1px solid rgba(255,255,255,0.3)',
+                width: 56,
+                height: 56,
+                boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
+                '&:hover': {
+                  bgcolor: 'rgba(255,255,255,0.3)',
+                  transform: 'scale(1.1) translateY(-2px)',
+                  boxShadow: '0 12px 32px rgba(0,0,0,0.2)'
+                },
+                '&:active': {
+                  transform: 'scale(1.05)'
+                },
+                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
+              }}
+            >
+              <RefreshIcon sx={{ 
+                fontSize: 24,
+                animation: loading ? 'spin 1s linear infinite' : 'none',
+                '@keyframes spin': {
+                  '0%': { transform: 'rotate(0deg)' },
+                  '100%': { transform: 'rotate(360deg)' }
+                }
+              }} />
+            </IconButton>
           </Box>
 
           {/* Enhanced Weather Stats Grid */}
           <Box sx={{ 
             display: 'grid', 
-            gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)', md: 'repeat(4, 1fr)' }, 
-            gap: { xs: 2, sm: 2.5, md: 3 }, 
-            mb: { xs: 3, sm: 4 }
+            gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(4, 1fr)' }, 
+            gap: 2.5 
           }}>
             <Box sx={{ 
               textAlign: 'center',
-              p: { xs: 1.5, sm: 2 },
-              borderRadius: 2,
-              bgcolor: 'rgba(255,255,255,0.1)',
-              backdropFilter: 'blur(10px)',
-              border: '1px solid rgba(255,255,255,0.2)',
-              transition: 'all 0.3s ease',
+              p: 2.5,
+              borderRadius: 3,
+              bgcolor: 'rgba(255,255,255,0.15)',
+              backdropFilter: 'blur(20px)',
+              border: '1px solid rgba(255,255,255,0.25)',
+              transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+              position: 'relative',
+              overflow: 'hidden',
+              '&::before': {
+                content: '""',
+                position: 'absolute',
+                top: 0,
+                left: '-100%',
+                width: '100%',
+                height: '100%',
+                background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent)',
+                transition: 'left 0.5s',
+              },
               '&:hover': {
-                bgcolor: 'rgba(255,255,255,0.2)',
-                transform: 'translateY(-2px)'
+                bgcolor: 'rgba(255,255,255,0.25)',
+                transform: 'translateY(-4px) scale(1.02)',
+                boxShadow: '0 12px 32px rgba(0,0,0,0.2)',
+                '&::before': {
+                  left: '100%'
+                }
               }
             }}>
-              <TemperatureIcon sx={{ fontSize: { xs: 24, sm: 28 }, mb: 1, opacity: 0.9, color: '#FF7043' }} />
+              <Thermostat sx={{ 
+                fontSize: 32, 
+                mb: 1.5, 
+                opacity: 0.95, 
+                color: '#FF8A65',
+                filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.2))'
+              }} />
               <Typography variant="body2" sx={{ 
-                opacity: 0.8, 
-                fontSize: { xs: '0.6875rem', sm: '0.75rem' }, 
+                opacity: 0.85, 
+                fontSize: '0.75rem', 
                 textTransform: 'uppercase', 
-                fontWeight: 600 
+                fontWeight: 700,
+                letterSpacing: '0.5px',
+                mb: 1
               }}>
                 Feels Like
               </Typography>
-              <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1.1rem' }}>
+              <Typography variant="h5" sx={{ 
+                fontWeight: 800,
+                textShadow: '0 2px 4px rgba(0,0,0,0.3)'
+              }}>
                 {formatTemperature(current.current?.feelsLike || 0)}
               </Typography>
             </Box>
             
             <Box sx={{ 
               textAlign: 'center',
-              p: 2,
-              borderRadius: 2,
-              bgcolor: 'rgba(255,255,255,0.1)',
-              backdropFilter: 'blur(10px)',
-              border: '1px solid rgba(255,255,255,0.2)',
-              transition: 'all 0.3s ease',
+              p: 2.5,
+              borderRadius: 3,
+              bgcolor: 'rgba(255,255,255,0.15)',
+              backdropFilter: 'blur(20px)',
+              border: '1px solid rgba(255,255,255,0.25)',
+              transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+              position: 'relative',
+              overflow: 'hidden',
+              '&::before': {
+                content: '""',
+                position: 'absolute',
+                top: 0,
+                left: '-100%',
+                width: '100%',
+                height: '100%',
+                background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent)',
+                transition: 'left 0.5s',
+              },
               '&:hover': {
-                bgcolor: 'rgba(255,255,255,0.2)',
-                transform: 'translateY(-2px)'
+                bgcolor: 'rgba(255,255,255,0.25)',
+                transform: 'translateY(-4px) scale(1.02)',
+                boxShadow: '0 12px 32px rgba(0,0,0,0.2)',
+                '&::before': {
+                  left: '100%'
+                }
               }
             }}>
-              <HumidityIcon sx={{ fontSize: 28, mb: 1, opacity: 0.9, color: '#42A5F5' }} />
-              <Typography variant="body2" sx={{ opacity: 0.8, fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: 600 }}>
+              <Opacity sx={{ 
+                fontSize: 32, 
+                mb: 1.5, 
+                opacity: 0.95, 
+                color: '#64B5F6',
+                filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.2))'
+              }} />
+              <Typography variant="body2" sx={{ 
+                opacity: 0.85, 
+                fontSize: '0.75rem', 
+                textTransform: 'uppercase', 
+                fontWeight: 700,
+                letterSpacing: '0.5px',
+                mb: 1
+              }}>
                 Humidity
               </Typography>
-              <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1.1rem' }}>
+              <Typography variant="h5" sx={{ 
+                fontWeight: 800,
+                textShadow: '0 2px 4px rgba(0,0,0,0.3)'
+              }}>
                 {current.current?.humidity || 0}%
               </Typography>
             </Box>
             
             <Box sx={{ 
               textAlign: 'center',
-              p: 2,
-              borderRadius: 2,
-              bgcolor: 'rgba(255,255,255,0.1)',
-              backdropFilter: 'blur(10px)',
-              border: '1px solid rgba(255,255,255,0.2)',
-              transition: 'all 0.3s ease',
+              p: 2.5,
+              borderRadius: 3,
+              bgcolor: 'rgba(255,255,255,0.15)',
+              backdropFilter: 'blur(20px)',
+              border: '1px solid rgba(255,255,255,0.25)',
+              transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+              position: 'relative',
+              overflow: 'hidden',
+              '&::before': {
+                content: '""',
+                position: 'absolute',
+                top: 0,
+                left: '-100%',
+                width: '100%',
+                height: '100%',
+                background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent)',
+                transition: 'left 0.5s',
+              },
               '&:hover': {
-                bgcolor: 'rgba(255,255,255,0.2)',
-                transform: 'translateY(-2px)'
+                bgcolor: 'rgba(255,255,255,0.25)',
+                transform: 'translateY(-4px) scale(1.02)',
+                boxShadow: '0 12px 32px rgba(0,0,0,0.2)',
+                '&::before': {
+                  left: '100%'
+                }
               }
             }}>
-              <WindIcon sx={{ fontSize: 28, mb: 1, opacity: 0.9, color: '#66BB6A' }} />
-              <Typography variant="body2" sx={{ opacity: 0.8, fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: 600 }}>
-                Wind
+              <Air sx={{ 
+                fontSize: 32, 
+                mb: 1.5, 
+                opacity: 0.95, 
+                color: '#81C784',
+                filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.2))'
+              }} />
+              <Typography variant="body2" sx={{ 
+                opacity: 0.85, 
+                fontSize: '0.75rem', 
+                textTransform: 'uppercase', 
+                fontWeight: 700,
+                letterSpacing: '0.5px',
+                mb: 1
+              }}>
+                Wind Speed
               </Typography>
-              <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1.1rem' }}>
+              <Typography variant="h5" sx={{ 
+                fontWeight: 800,
+                textShadow: '0 2px 4px rgba(0,0,0,0.3)'
+              }}>
                 {current.wind?.speed || 0} km/h
-              </Typography>
-              <Typography variant="caption" sx={{ opacity: 0.7, fontSize: '0.7rem' }}>
-                {current.wind?.directionText || 'N'}
               </Typography>
             </Box>
             
             <Box sx={{ 
               textAlign: 'center',
-              p: 2,
-              borderRadius: 2,
-              bgcolor: 'rgba(255,255,255,0.1)',
-              backdropFilter: 'blur(10px)',
-              border: '1px solid rgba(255,255,255,0.2)',
-              transition: 'all 0.3s ease',
+              p: 2.5,
+              borderRadius: 3,
+              bgcolor: 'rgba(255,255,255,0.15)',
+              backdropFilter: 'blur(20px)',
+              border: '1px solid rgba(255,255,255,0.25)',
+              transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+              position: 'relative',
+              overflow: 'hidden',
+              '&::before': {
+                content: '""',
+                position: 'absolute',
+                top: 0,
+                left: '-100%',
+                width: '100%',
+                height: '100%',
+                background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent)',
+                transition: 'left 0.5s',
+              },
               '&:hover': {
-                bgcolor: 'rgba(255,255,255,0.2)',
-                transform: 'translateY(-2px)'
+                bgcolor: 'rgba(255,255,255,0.25)',
+                transform: 'translateY(-4px) scale(1.02)',
+                boxShadow: '0 12px 32px rgba(0,0,0,0.2)',
+                '&::before': {
+                  left: '100%'
+                }
               }
             }}>
-              <VisibilityIcon sx={{ fontSize: 28, mb: 1, opacity: 0.9, color: '#AB47BC' }} />
-              <Typography variant="body2" sx={{ opacity: 0.8, fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: 600 }}>
+              <Visibility sx={{ 
+                fontSize: 32, 
+                mb: 1.5, 
+                opacity: 0.95, 
+                color: '#BA68C8',
+                filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.2))'
+              }} />
+              <Typography variant="body2" sx={{ 
+                opacity: 0.85, 
+                fontSize: '0.75rem', 
+                textTransform: 'uppercase', 
+                fontWeight: 700,
+                letterSpacing: '0.5px',
+                mb: 1
+              }}>
                 Visibility
               </Typography>
-              <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1.1rem' }}>
+              <Typography variant="h5" sx={{ 
+                fontWeight: 800,
+                textShadow: '0 2px 4px rgba(0,0,0,0.3)'
+              }}>
                 {current.current?.visibility || 0} km
               </Typography>
-            </Box>
-          </Box>
-
-          <Divider sx={{ my: 4, borderColor: 'rgba(255,255,255,0.3)' }} />
-
-          {/* Enhanced Temperature Range and Sun Times */}
-          <Box sx={{ 
-            display: 'grid', 
-            gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(4, 1fr)' }, 
-            gap: 3,
-            mb: 2
-          }}>
-            <Box sx={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: 2,
-              p: 2,
-              borderRadius: 2,
-              bgcolor: 'rgba(255,255,255,0.1)',
-              backdropFilter: 'blur(10px)'
-            }}>
-              <ArrowUpward sx={{ fontSize: 24, color: '#FF7043' }} />
-              <Box>
-                <Typography variant="body2" sx={{ opacity: 0.7, fontSize: '0.75rem' }}>
-                  High
-                </Typography>
-                <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                  {formatTemperature(current.current?.maxTemp || 0)}
-                </Typography>
-              </Box>
-            </Box>
-            
-            <Box sx={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: 2,
-              p: 2,
-              borderRadius: 2,
-              bgcolor: 'rgba(255,255,255,0.1)',
-              backdropFilter: 'blur(10px)'
-            }}>
-              <ArrowDownward sx={{ fontSize: 24, color: '#42A5F5' }} />
-              <Box>
-                <Typography variant="body2" sx={{ opacity: 0.7, fontSize: '0.75rem' }}>
-                  Low
-                </Typography>
-                <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                  {formatTemperature(current.current?.minTemp || 0)}
-                </Typography>
-              </Box>
-            </Box>
-            
-            <Box sx={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: 2,
-              p: 2,
-              borderRadius: 2,
-              bgcolor: 'rgba(255,255,255,0.1)',
-              backdropFilter: 'blur(10px)'
-            }}>
-              <WbTwilight sx={{ fontSize: 24, color: '#FFD54F' }} />
-              <Box>
-                <Typography variant="body2" sx={{ opacity: 0.7, fontSize: '0.75rem' }}>
-                  Sunrise
-                </Typography>
-                <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                  {new Date(current.sun?.sunrise || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                </Typography>
-              </Box>
-            </Box>
-            
-            <Box sx={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: 2,
-              p: 2,
-              borderRadius: 2,
-              bgcolor: 'rgba(255,255,255,0.1)',
-              backdropFilter: 'blur(10px)'
-            }}>
-              <WbTwilight sx={{ fontSize: 24, color: '#FF7043', transform: 'rotate(180deg)' }} />
-              <Box>
-                <Typography variant="body2" sx={{ opacity: 0.7, fontSize: '0.75rem' }}>
-                  Sunset
-                </Typography>
-                <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                  {new Date(current.sun?.sunset || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                </Typography>
-              </Box>
             </Box>
           </Box>
         </CardContent>
@@ -673,7 +869,51 @@ const WeatherPage: React.FC = () => {
   };
 
   const getForecastCards = (days: number) => {
-    if (!weatherData.forecast?.forecast) return null;
+    if (!weatherData.forecast?.forecast) {
+      return (
+        <Box sx={{ textAlign: 'center', py: 6 }}>
+          <Box sx={{ 
+            display: 'flex',
+            justifyContent: 'center',
+            gap: 1,
+            mb: 3
+          }}>
+            {[1, 2, 3].map((index) => (
+              <Box
+                key={index}
+                sx={{
+                  width: 12,
+                  height: 12,
+                  borderRadius: '50%',
+                  bgcolor: '#90CAF9',
+                  animation: `loadingPulse ${1.5 + index * 0.2}s ease-in-out infinite`,
+                  '@keyframes loadingPulse': {
+                    '0%, 100%': { transform: 'scale(0.8)', opacity: 0.5 },
+                    '50%': { transform: 'scale(1.2)', opacity: 1 }
+                  }
+                }}
+              />
+            ))}
+          </Box>
+          <Typography variant="h6" sx={{ 
+            background: 'linear-gradient(135deg, #1565C0 0%, #42A5F5 100%)',
+            backgroundClip: 'text',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            fontWeight: 600,
+            mb: 2
+          }}>
+            Loading forecast data...
+          </Typography>
+          <Typography variant="body2" sx={{ 
+            color: 'rgba(21, 101, 192, 0.7)',
+            fontWeight: 500
+          }}>
+            Analyzing weather patterns for the coming days
+          </Typography>
+        </Box>
+      );
+    }
 
     const forecastData = weatherData.forecast.forecast.slice(0, days);
 
@@ -682,111 +922,326 @@ const WeatherPage: React.FC = () => {
         display: 'grid', 
         gridTemplateColumns: { 
           xs: '1fr', 
-          sm: 'repeat(2, 1fr)', 
-          md: 'repeat(3, 1fr)', 
-          lg: 'repeat(4, 1fr)', 
-          xl: 'repeat(5, 1fr)' 
+          sm: 'repeat(auto-fit, minmax(280px, 1fr))'
         }, 
-        gap: { xs: 1.5, sm: 2 } 
+        gap: 2.5,
+        '@media (min-width: 900px)': {
+          gridTemplateColumns: `repeat(${Math.min(days, 5)}, 1fr)`
+        }
       }}>
-        {forecastData.map((day: any, index: number) => (
-          <Card key={day.date} sx={{ 
-            height: '100%',
-            borderRadius: { xs: 1.5, sm: 2 },
-            transition: 'all 0.3s ease',
-            '&:hover': {
-              transform: 'translateY(-4px)',
-              boxShadow: '0 8px 25px rgba(0,0,0,0.15)'
-            }
-          }}>
-            <CardContent sx={{ p: { xs: 1.5, sm: 2.5 } }}>
-              <Typography variant="subtitle2" sx={{ 
-                fontWeight: 600, 
-                mb: 1, 
-                color: 'primary.main',
-                fontSize: { xs: '0.75rem', sm: '0.875rem' }
+        {forecastData.map((day: any, index: number) => {
+          const isToday = index === 0;
+          const hasRain = day.precipitation > 0;
+          const isHot = day.temperature?.max > 30;
+          
+          return (
+            <Card 
+              key={day.date || index} 
+              sx={{ 
+                height: '100%',
+                minHeight: 320,
+                borderRadius: 3,
+                transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+                background: isToday
+                  ? 'linear-gradient(135deg, rgba(66, 165, 245, 0.15) 0%, rgba(144, 202, 249, 0.08) 50%, rgba(227, 242, 253, 0.95) 100%)'
+                  : 'linear-gradient(135deg, rgba(248, 249, 250, 0.95) 0%, rgba(255, 255, 255, 0.98) 50%, rgba(227, 242, 253, 0.9) 100%)',
+                border: isToday 
+                  ? '2px solid rgba(66, 165, 245, 0.4)'
+                  : '1px solid rgba(144, 202, 249, 0.2)',
+                boxShadow: isToday 
+                  ? '0 12px 40px rgba(66, 165, 245, 0.2), 0 0 0 1px rgba(66, 165, 245, 0.1)'
+                  : '0 4px 20px rgba(144, 202, 249, 0.1)',
+                position: 'relative',
+                overflow: 'hidden',
+                backdropFilter: 'blur(20px)',
+                '&::before': {
+                  content: '""',
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 4,
+                  background: isToday 
+                    ? 'linear-gradient(90deg, #42A5F5, #1E88E5, #1565C0)'
+                    : 'linear-gradient(90deg, rgba(144, 202, 249, 0.5), rgba(100, 181, 246, 0.3))',
+                  opacity: isToday ? 1 : 0,
+                  transition: 'opacity 0.3s ease'
+                },
+                '&:hover': {
+                  transform: 'translateY(-6px) scale(1.02)',
+                  boxShadow: '0 20px 60px rgba(66, 165, 245, 0.25)',
+                  borderColor: 'rgba(66, 165, 245, 0.5)',
+                  '&::before': {
+                    opacity: 1
+                  }
+                }
+              }}
+            >
+              <CardContent sx={{ 
+                p: 3,
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                position: 'relative'
               }}>
-                {index === 0 ? 'Today' : new Date(day.date).toLocaleDateString('en-US', { 
-                  weekday: 'short', 
-                  month: 'short', 
-                  day: 'numeric' 
-                })}
-              </Typography>
-              
-              <Box sx={{ 
-                display: 'flex', 
-                alignItems: 'center', 
-                justifyContent: 'center', 
-                mb: { xs: 1.5, sm: 2 } 
-              }}>
-                {getWeatherIcon(day.weather?.icon || '01d', isMobile ? 'small' : 'medium')}
-              </Box>
-              
-              <Typography variant="caption" sx={{ 
-                display: 'block', 
-                textAlign: 'center', 
-                mb: { xs: 1.5, sm: 2 }, 
-                textTransform: 'capitalize',
-                color: 'text.secondary',
-                fontSize: { xs: '0.6875rem', sm: '0.75rem' }
-              }}>
-                {day.weather?.description || 'Clear'}
-              </Typography>
-              
-              <Box sx={{ 
-                display: 'flex', 
-                justifyContent: 'space-between', 
-                alignItems: 'center', 
-                mb: { xs: 1.5, sm: 2 } 
-              }}>
-                <Typography variant={isMobile ? 'subtitle1' : 'h6'} sx={{ 
-                  fontWeight: 700, 
-                  color: 'error.main',
-                  fontSize: { xs: '1rem', sm: '1.25rem' }
+                {/* Enhanced Date Header */}
+                <Box sx={{ 
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  mb: 2.5
                 }}>
-                  {formatTemperature(day.temperature?.max || 0)}
-                </Typography>
+                  <Typography variant="h6" sx={{ 
+                    fontWeight: 700, 
+                    color: isToday ? '#1565C0' : 'rgba(21, 101, 192, 0.8)',
+                    fontSize: '1rem',
+                    letterSpacing: '0.5px'
+                  }}>
+                    {isToday ? 'TODAY' : new Date(day.date).toLocaleDateString('en-US', { 
+                      weekday: 'short', 
+                      month: 'short', 
+                      day: 'numeric' 
+                    }).toUpperCase()}
+                  </Typography>
+                  {isToday && (
+                    <Chip 
+                      label="CURRENT"
+                      size="small"
+                      sx={{
+                        background: 'linear-gradient(135deg, #42A5F5, #1E88E5)',
+                        color: 'white',
+                        fontWeight: 700,
+                        fontSize: '0.7rem',
+                        height: 24,
+                        animation: 'currentPulse 2s ease-in-out infinite',
+                        '@keyframes currentPulse': {
+                          '0%, 100%': { boxShadow: '0 0 0 0 rgba(66, 165, 245, 0.4)' },
+                          '50%': { boxShadow: '0 0 0 8px rgba(66, 165, 245, 0)' }
+                        }
+                      }}
+                    />
+                  )}
+                </Box>
+                
+                {/* Enhanced Weather Icon with Animation */}
+                <Box sx={{ 
+                  display: 'flex', 
+                  justifyContent: 'center', 
+                  mb: 3,
+                  position: 'relative'
+                }}>
+                  <Box sx={{
+                    position: 'relative',
+                    transform: 'scale(1.2)',
+                    filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.15))'
+                  }}>
+                    {getWeatherIcon(day.weather?.icon || '01d', 'large')}
+                  </Box>
+                  
+                  {/* Weather condition indicator */}
+                  {hasRain && (
+                    <Box sx={{
+                      position: 'absolute',
+                      bottom: -10,
+                      left: '50%',
+                      transform: 'translateX(-50%)',
+                      display: 'flex',
+                      gap: 0.5
+                    }}>
+                      {[1, 2, 3].map((i) => (
+                        <WaterDrop
+                          key={i}
+                          sx={{
+                            fontSize: 8,
+                            color: '#42A5F5',
+                            animation: `rainDrop ${1 + i * 0.2}s ease-in-out infinite`,
+                            '@keyframes rainDrop': {
+                              '0%, 100%': { opacity: 0.3, transform: 'translateY(0)' },
+                              '50%': { opacity: 1, transform: 'translateY(3px)' }
+                            }
+                          }}
+                        />
+                      ))}
+                    </Box>
+                  )}
+                </Box>
+                
+                {/* Weather Description */}
                 <Typography variant="body2" sx={{ 
-                  color: 'primary.main',
-                  fontSize: { xs: '0.8125rem', sm: '0.875rem' }
+                  textAlign: 'center', 
+                  mb: 3, 
+                  textTransform: 'capitalize',
+                  color: 'rgba(21, 101, 192, 0.8)',
+                  fontSize: '0.85rem',
+                  fontWeight: 600,
+                  lineHeight: 1.4,
+                  minHeight: 36
                 }}>
-                  {formatTemperature(day.temperature?.min || 0)}
+                  {day.weather?.description || 'Clear skies'}
                 </Typography>
-              </Box>
-              
-              <Stack spacing={1}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                    Humidity
-                  </Typography>
-                  <Typography variant="caption" sx={{ fontWeight: 600 }}>
-                    {day.humidity || 0}%
-                  </Typography>
-                </Box>
                 
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                    Wind
-                  </Typography>
-                  <Typography variant="caption" sx={{ fontWeight: 600 }}>
-                    {day.windSpeed || 0} km/h
-                  </Typography>
-                </Box>
-                
-                {day.precipitation > 0 && (
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                      Rain
+                {/* Enhanced Temperature Display */}
+                <Box sx={{ 
+                  display: 'flex', 
+                  justifyContent: 'space-between', 
+                  alignItems: 'center', 
+                  mb: 3,
+                  p: 2,
+                  borderRadius: 2,
+                  background: 'linear-gradient(135deg, rgba(66, 165, 245, 0.08) 0%, rgba(227, 242, 253, 0.5) 100%)',
+                  border: '1px solid rgba(66, 165, 245, 0.15)'
+                }}>
+                  <Box sx={{ textAlign: 'center' }}>
+                    <Typography variant="caption" sx={{ 
+                      color: 'rgba(21, 101, 192, 0.7)',
+                      fontWeight: 600,
+                      fontSize: '0.7rem',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.5px'
+                    }}>
+                      High
                     </Typography>
-                    <Typography variant="caption" sx={{ fontWeight: 600, color: 'primary.main' }}>
-                      {day.precipitation} mm
+                    <Typography variant="h5" sx={{ 
+                      fontWeight: 800, 
+                      color: isHot ? '#FF5722' : '#1976D2',
+                      fontSize: '1.5rem',
+                      lineHeight: 1,
+                      textShadow: '0 2px 4px rgba(0,0,0,0.1)'
+                    }}>
+                      {formatTemperature(day.temperature?.max || 0)}
                     </Typography>
                   </Box>
-                )}
-              </Stack>
-            </CardContent>
-          </Card>
-        ))}
+                  
+                  <Box sx={{
+                    width: 1,
+                    height: 40,
+                    background: 'linear-gradient(180deg, rgba(66, 165, 245, 0.3), rgba(66, 165, 245, 0.1))',
+                    borderRadius: 0.5
+                  }} />
+                  
+                  <Box sx={{ textAlign: 'center' }}>
+                    <Typography variant="caption" sx={{ 
+                      color: 'rgba(21, 101, 192, 0.7)',
+                      fontWeight: 600,
+                      fontSize: '0.7rem',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.5px'
+                    }}>
+                      Low
+                    </Typography>
+                    <Typography variant="h6" sx={{ 
+                      color: 'rgba(21, 101, 192, 0.9)',
+                      fontSize: '1.25rem',
+                      fontWeight: 700,
+                      lineHeight: 1
+                    }}>
+                      {formatTemperature(day.temperature?.min || 0)}
+                    </Typography>
+                  </Box>
+                </Box>
+                
+                {/* Enhanced Weather Details */}
+                <Stack spacing={1.5} sx={{ flex: 1 }}>
+                  <Box sx={{ 
+                    display: 'flex', 
+                    justifyContent: 'space-between', 
+                    alignItems: 'center',
+                    p: 1.5,
+                    borderRadius: 2,
+                    background: 'rgba(66, 165, 245, 0.05)',
+                    transition: 'all 0.3s ease',
+                    '&:hover': {
+                      background: 'rgba(66, 165, 245, 0.1)',
+                      transform: 'translateX(4px)'
+                    }
+                  }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Opacity sx={{ fontSize: 16, color: '#42A5F5' }} />
+                      <Typography variant="caption" sx={{ 
+                        color: 'rgba(21, 101, 192, 0.8)',
+                        fontWeight: 600,
+                        fontSize: '0.75rem'
+                      }}>
+                        Humidity
+                      </Typography>
+                    </Box>
+                    <Typography variant="body2" sx={{ 
+                      fontWeight: 700,
+                      color: '#1565C0'
+                    }}>
+                      {day.humidity || 0}%
+                    </Typography>
+                  </Box>
+                  
+                  <Box sx={{ 
+                    display: 'flex', 
+                    justifyContent: 'space-between', 
+                    alignItems: 'center',
+                    p: 1.5,
+                    borderRadius: 2,
+                    background: 'rgba(66, 165, 245, 0.05)',
+                    transition: 'all 0.3s ease',
+                    '&:hover': {
+                      background: 'rgba(66, 165, 245, 0.1)',
+                      transform: 'translateX(4px)'
+                    }
+                  }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Air sx={{ fontSize: 16, color: '#81C784' }} />
+                      <Typography variant="caption" sx={{ 
+                        color: 'rgba(21, 101, 192, 0.8)',
+                        fontWeight: 600,
+                        fontSize: '0.75rem'
+                      }}>
+                        Wind
+                      </Typography>
+                    </Box>
+                    <Typography variant="body2" sx={{ 
+                      fontWeight: 700,
+                      color: '#1565C0'
+                    }}>
+                      {day.windSpeed || 0} km/h
+                    </Typography>
+                  </Box>
+                  
+                  {hasRain && (
+                    <Box sx={{ 
+                      display: 'flex', 
+                      justifyContent: 'space-between', 
+                      alignItems: 'center',
+                      p: 1.5,
+                      borderRadius: 2,
+                      background: 'linear-gradient(135deg, rgba(66, 165, 245, 0.1), rgba(30, 136, 229, 0.05))',
+                      border: '1px solid rgba(66, 165, 245, 0.2)',
+                      transition: 'all 0.3s ease',
+                      '&:hover': {
+                        background: 'linear-gradient(135deg, rgba(66, 165, 245, 0.15), rgba(30, 136, 229, 0.08))',
+                        transform: 'translateX(4px)'
+                      }
+                    }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <WaterDrop sx={{ fontSize: 16, color: '#42A5F5' }} />
+                        <Typography variant="caption" sx={{ 
+                          color: 'rgba(21, 101, 192, 0.8)',
+                          fontWeight: 600,
+                          fontSize: '0.75rem'
+                        }}>
+                          Precipitation
+                        </Typography>
+                      </Box>
+                      <Typography variant="body2" sx={{ 
+                        fontWeight: 700,
+                        color: '#1976D2'
+                      }}>
+                        {day.precipitation} mm
+                      </Typography>
+                    </Box>
+                  )}
+                </Stack>
+              </CardContent>
+            </Card>
+          );
+        })}
       </Box>
     );
   };
@@ -795,394 +1250,674 @@ const WeatherPage: React.FC = () => {
     return (
       <Container maxWidth="lg" sx={{ py: 4 }}>
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 8 }}>
-          <CircularProgress size={60} sx={{ color: '#4CAF50', mb: 3 }} />
-          <Typography variant="h6" sx={{ mb: 1 }}>
+          <CircularProgress size={60} sx={{ color: '#1976D2', mb: 3 }} />
+          <Typography variant="h6" sx={{ mb: 1, color: '#1565C0' }}>
             Loading Weather Data...
           </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Fetching real-time weather conditions and forecasts
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+            Getting latest weather information for your location
           </Typography>
         </Box>
-      </Container>
-    );
-  }
-
-  if (error) {
-    return (
-      <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Alert 
-          severity="error" 
-          sx={{ mb: 3 }}
-          action={
-            <Button color="inherit" size="small" onClick={fetchWeatherData}>
-              Retry
-            </Button>
-          }
-        >
-          <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 1 }}>
-            Weather Data Unavailable
-          </Typography>
-          {error}
-        </Alert>
       </Container>
     );
   }
 
   return (
     <WeatherThemeProvider>
-      <Container maxWidth="lg" sx={{ 
-        py: { xs: 2, sm: 3, md: 4 }, 
-        px: { xs: 1, sm: 2, md: 3 },
-        background: weatherStyles.backgroundGradients.default,
+      <Container maxWidth="xl" sx={{ 
+        py: 4,
+        px: 3,
         minHeight: '100vh',
-        borderRadius: 0,
+        background: `linear-gradient(135deg, 
+          rgba(240, 248, 255, 0.95) 0%, 
+          rgba(227, 242, 253, 0.9) 20%,
+          rgba(187, 222, 251, 0.8) 40%, 
+          rgba(144, 202, 249, 0.7) 60%,
+          rgba(100, 181, 246, 0.8) 80%,
+          rgba(66, 165, 245, 0.9) 100%)`,
+        position: 'relative',
+        '&::before': {
+          content: '""',
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: `
+            radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.3) 0%, transparent 30%),
+            radial-gradient(circle at 80% 70%, rgba(144, 202, 249, 0.4) 0%, transparent 40%),
+            radial-gradient(circle at 50% 50%, rgba(187, 222, 251, 0.2) 0%, transparent 50%)
+          `,
+          opacity: 0.6,
+          pointerEvents: 'none',
+          zIndex: 0,
+          animation: 'cloudFloat 20s ease-in-out infinite',
+          '@keyframes cloudFloat': {
+            '0%, 100%': { transform: 'translateX(0) translateY(0)' },
+            '25%': { transform: 'translateX(10px) translateY(-5px)' },
+            '50%': { transform: 'translateX(-5px) translateY(10px)' },
+            '75%': { transform: 'translateX(-10px) translateY(-5px)' }
+          }
+        },
+        '&::after': {
+          content: '""',
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'url("data:image/svg+xml,%3Csvg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%2390CAF9" fill-opacity="0.03"%3E%3Ccircle cx="20" cy="20" r="2"/%3E%3Ccircle cx="80" cy="80" r="2"/%3E%3Ccircle cx="50" cy="30" r="1.5"/%3E%3Ccircle cx="30" cy="70" r="1.5"/%3E%3Ccircle cx="70" cy="50" r="1"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")',
+          opacity: 0.4,
+          pointerEvents: 'none',
+          zIndex: 0,
+          animation: 'sparkle 8s ease-in-out infinite',
+          '@keyframes sparkle': {
+            '0%, 100%': { opacity: 0.4 },
+            '50%': { opacity: 0.7 }
+          }
+        }
       }}>
-        {/* Header with Location Controls */}
-        <Box sx={{ mb: { xs: 2, sm: 3, md: 4 } }}>
-          <Box sx={{ 
-            display: 'flex', 
-            flexDirection: { xs: 'column', sm: 'row' },
-            justifyContent: 'space-between', 
-            alignItems: { xs: 'flex-start', sm: 'flex-start' }, 
-            mb: { xs: 2, sm: 3 },
-            gap: { xs: 2, sm: 0 }
+        {/* Enhanced Hero Header */}
+        <Box sx={{ 
+          textAlign: 'center', 
+          mb: 6,
+          position: 'relative',
+          zIndex: 1
+        }}>
+          <Box sx={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            mb: 3,
+            position: 'relative'
           }}>
-            <Box>
-              <Typography variant={isMobile ? 'h4' : 'h3'} className="weather-title" sx={{ 
-                fontWeight: 700, 
-                mb: 1, 
-                color: '#ffffff',
-                fontSize: { xs: '1.75rem', sm: '2.125rem', md: '3rem' }
+            <Badge 
+              badgeContent="LIVE"
+              color="primary"
+              sx={{
+                '& .MuiBadge-badge': {
+                  background: 'linear-gradient(45deg, #1976d2, #42a5f5)',
+                  color: 'white',
+                  fontWeight: 700,
+                  fontSize: '0.65rem',
+                  height: 18,
+                  minWidth: 18,
+                  borderRadius: 2,
+                  animation: 'livePulse 2s ease-in-out infinite',
+                  boxShadow: '0 2px 8px rgba(25, 118, 210, 0.4)'
+                },
+                '@keyframes livePulse': {
+                  '0%, 100%': { transform: 'scale(1)' },
+                  '50%': { transform: 'scale(1.1)' }
+                }
+              }}
+            >
+              <Box sx={{
+                width: 100,
+                height: 100,
+                borderRadius: '50%',
+                background: 'linear-gradient(135deg, rgba(66, 165, 245, 0.15) 0%, rgba(144, 202, 249, 0.1) 100%)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 12px 40px rgba(66, 165, 245, 0.2)',
+                border: '2px solid rgba(66, 165, 245, 0.2)',
+                position: 'relative',
+                '&::before': {
+                  content: '""',
+                  position: 'absolute',
+                  top: -4,
+                  left: -4,
+                  right: -4,
+                  bottom: -4,
+                  borderRadius: '50%',
+                  background: 'linear-gradient(135deg, rgba(66, 165, 245, 0.3), rgba(144, 202, 249, 0.1))',
+                  opacity: 0,
+                  animation: 'weatherPulse 3s ease-in-out infinite',
+                  '@keyframes weatherPulse': {
+                    '0%, 100%': { opacity: 0, transform: 'scale(1)' },
+                    '50%': { opacity: 1, transform: 'scale(1.1)' }
+                  }
+                },
+                '&:hover': {
+                  transform: 'translateY(-4px)',
+                  boxShadow: '0 20px 60px rgba(66, 165, 245, 0.3)'
+                },
+                transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)'
               }}>
-                🌤️ Weather Overview
-              </Typography>
-              <Typography variant={isMobile ? 'body1' : 'h6'} className="weather-current-text" sx={{ 
-                color: 'rgba(255,255,255,0.9)', 
-                fontWeight: 400, 
-                mb: { xs: 1.5, sm: 2 },
-                fontSize: { xs: '0.875rem', sm: '1rem', md: '1.25rem' }
-              }}>
-                Real-time weather conditions and multi-day forecasts
-              </Typography>
-              
-              {/* Current Location Display */}
-              <Box sx={{ 
-                display: 'flex', 
-                flexDirection: { xs: 'column', sm: 'row' },
-                alignItems: { xs: 'flex-start', sm: 'center' }, 
-                gap: { xs: 1, sm: 1 }, 
-                mb: { xs: 1.5, sm: 2 },
-                flexWrap: 'wrap'
-              }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <LocationIcon className="weather-icon-white" sx={{ fontSize: { xs: 18, sm: 20 } }} />
-                  <Typography variant="body1" sx={{ 
-                    fontWeight: 600, 
-                    color: 'primary.dark',
-                    fontSize: { xs: '0.875rem', sm: '1rem' }
-                  }}>
-                    {location.name || 'Unknown Location'}
-                    {location.country && `, ${location.country}`}
-                  </Typography>
-                </Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                  <Chip 
-                    label={`${location.latitude.toFixed(4)}, ${location.longitude.toFixed(4)}`}
-                    size="small"
-                    variant="outlined"
-                    sx={{ fontSize: { xs: '0.75rem', sm: '0.8125rem' } }}
-                  />
-                  <IconButton 
-                    onClick={handleLocationDialogOpen}
-                    size="small"
-                    sx={{ 
-                      bgcolor: 'primary.main', 
-                      color: 'white',
-                      '&:hover': { bgcolor: 'primary.dark' }
-                    }}
-                  >
-                    <Edit sx={{ fontSize: { xs: 14, sm: 16 } }} />
-                  </IconButton>
-                </Box>
+                <WbSunny sx={{ 
+                  fontSize: 48, 
+                  background: 'linear-gradient(135deg, #FFB74D 0%, #FFA726 100%)',
+                  backgroundClip: 'text',
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                  filter: 'drop-shadow(0 4px 8px rgba(255, 183, 77, 0.3))',
+                  animation: 'iconFloat 4s ease-in-out infinite',
+                  '@keyframes iconFloat': {
+                    '0%, 100%': { transform: 'translateY(0) rotate(0deg)' },
+                    '50%': { transform: 'translateY(-8px) rotate(180deg)' }
+                  }
+                }} />
               </Box>
+            </Badge>
           </Box>
           
-          {/* Location Action Buttons */}
-          <Stack 
-            direction={{ xs: 'column', sm: 'row' }} 
-            spacing={{ xs: 1.5, sm: 1 }}
-            sx={{ width: { xs: '100%', sm: 'auto' } }}
-          >
-            <Button
-              onClick={getCurrentLocation}
-              disabled={gettingLocation}
-              variant="outlined"
-              className="weather-action"
-              startIcon={gettingLocation ? <CircularProgress size={16} /> : <MyLocation className="weather-icon-white" />}
-              size={isMobile ? 'medium' : 'small'}
-              fullWidth={isMobile}
-              sx={{ 
-                borderRadius: 2, 
-                borderColor: 'rgba(255,255,255,0.3)', 
-                color: '#ffffff',
-                fontSize: { xs: '0.875rem', sm: '0.8125rem' },
-                py: { xs: 1, sm: 0.5 }
-              }}
-            >
-              {gettingLocation ? 'Getting...' : 'Use Current Location'}
-            </Button>
-            <Button
-              onClick={handleLocationDialogOpen}
-              variant="contained"
-              className="weather-action"
-              startIcon={<SearchIcon className="weather-icon-white" />}
-              size={isMobile ? 'medium' : 'small'}
-              fullWidth={isMobile}
-              sx={{ 
-                borderRadius: 2,
-                fontSize: { xs: '0.875rem', sm: '0.8125rem' },
-                py: { xs: 1, sm: 0.5 }
-              }}
-            >
-              Change Location
-            </Button>
-          </Stack>
+          <Typography variant={isMobile ? 'h3' : 'h1'} sx={{ 
+            fontWeight: 900,
+            background: `linear-gradient(135deg, #0D47A1 0%, #1565C0 25%, #1976D2 50%, #42A5F5 75%, #90CAF9 100%)`,
+            backgroundClip: 'text',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            mb: 2,
+            textShadow: '0 8px 16px rgba(66, 165, 245, 0.3)',
+            letterSpacing: '-0.03em',
+            lineHeight: 1.1,
+            fontSize: { xs: '2.5rem', sm: '3.5rem', md: '4.5rem', lg: '5.5rem' },
+            position: 'relative',
+            '&::after': {
+              content: '""',
+              position: 'absolute',
+              bottom: -10,
+              left: '50%',
+              transform: 'translateX(-50%)',
+              width: '60%',
+              height: 4,
+              background: 'linear-gradient(90deg, transparent, rgba(66, 165, 245, 0.3), transparent)',
+              borderRadius: 2
+            }
+          }}>
+            Weather Insights
+          </Typography>
+          
+          <Typography variant="h5" sx={{ 
+            color: 'rgba(13, 71, 161, 0.8)',
+            fontWeight: 500,
+            maxWidth: 800,
+            mx: 'auto',
+            opacity: 0.9,
+            lineHeight: 1.6,
+            px: 2,
+            background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(227, 242, 253, 0.6) 100%)',
+            borderRadius: 3,
+            py: 2,
+            backdropFilter: 'blur(10px)',
+            border: '1px solid rgba(66, 165, 245, 0.1)',
+            boxShadow: '0 4px 20px rgba(66, 165, 245, 0.1)',
+            '& .highlight': {
+              background: 'linear-gradient(45deg, #1976d2, #42a5f5)',
+              backgroundClip: 'text',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              fontWeight: 700
+            }
+          }}>
+            <span className="highlight">Real-time atmospheric data</span> and intelligent forecasts to optimize your agricultural planning and decision-making
+          </Typography>
         </Box>
-      </Box>
 
-      {/* Current Weather */}
-      {getCurrentWeatherCard()}
+        {error && (
+          <Alert 
+            severity="error" 
+            sx={{ 
+              mb: 4, 
+              borderRadius: 3,
+              backgroundColor: 'rgba(244, 67, 54, 0.08)',
+              border: '1px solid rgba(244, 67, 54, 0.2)',
+              position: 'relative',
+              zIndex: 1,
+              backdropFilter: 'blur(10px)',
+              boxShadow: '0 4px 20px rgba(244, 67, 54, 0.1)'
+            }}
+          >
+            {error}
+          </Alert>
+        )}
 
-      {/* Forecast Tabs */}
-      <Paper className="weather-data-card" sx={{ 
-        borderRadius: { xs: 2, sm: 3 }, 
-        overflow: 'hidden', 
-        boxShadow: weatherStyles.shadows.weatherCard 
-      }}>
-        <Box sx={{ borderBottom: 1, borderColor: 'divider', bgcolor: 'rgba(33, 150, 243, 0.05)' }}>
+        {/* Current Weather Card */}
+        <Box sx={{ position: 'relative', zIndex: 1 }}>
+          {getCurrentWeatherCard()}
+        </Box>
+
+        {/* Enhanced Navigation Tabs */}
+        <Box sx={{ 
+          borderBottom: 1, 
+          borderColor: 'rgba(66, 165, 245, 0.15)', 
+          mb: 4,
+          position: 'sticky',
+          top: 0,
+          bgcolor: 'rgba(255, 255, 255, 0.9)',
+          backdropFilter: 'blur(30px)',
+          zIndex: 10,
+          borderRadius: '20px 20px 0 0',
+          overflow: 'hidden',
+          boxShadow: '0 8px 32px rgba(66, 165, 245, 0.15)',
+          border: '1px solid rgba(66, 165, 245, 0.1)'
+        }}>
           <Tabs 
             value={tabValue} 
-            onChange={handleTabChange} 
-            variant={isMobile ? 'fullWidth' : 'fullWidth'}
-            className="weather-tabs"
+            onChange={handleTabChange}
+            variant={isMobile ? "scrollable" : "fullWidth"}
+            scrollButtons={isMobile ? "auto" : false}
             sx={{
               '& .MuiTab-root': {
-                fontWeight: 600,
                 textTransform: 'none',
-                fontSize: { xs: '0.875rem', sm: '1rem' },
-                py: { xs: 1.5, sm: 2 },
-                minHeight: { xs: 48, sm: 'auto' }
+                fontWeight: 600,
+                fontSize: '0.95rem',
+                minHeight: 72,
+                py: 2.5,
+                px: 4,
+                transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+                color: 'rgba(13, 71, 161, 0.7)',
+                position: 'relative',
+                overflow: 'hidden',
+                '&::before': {
+                  content: '""',
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  background: 'linear-gradient(135deg, rgba(66, 165, 245, 0.08) 0%, rgba(144, 202, 249, 0.04) 100%)',
+                  opacity: 0,
+                  transition: 'opacity 0.3s ease'
+                },
+                '&:hover': {
+                  color: '#1976d2',
+                  transform: 'translateY(-2px)',
+                  '&::before': {
+                    opacity: 1
+                  }
+                },
+                '&.Mui-selected': {
+                  color: '#0D47A1',
+                  fontWeight: 800,
+                  background: 'linear-gradient(135deg, rgba(66, 165, 245, 0.12) 0%, rgba(144, 202, 249, 0.06) 100%)',
+                  '&::before': {
+                    opacity: 1
+                  }
+                }
+              },
+              '& .MuiTabs-indicator': {
+                height: 4,
+                borderRadius: '4px 4px 0 0',
+                background: `linear-gradient(90deg, #0D47A1 0%, #1565C0 25%, #1976D2 50%, #42A5F5 75%, #90CAF9 100%)`,
+                boxShadow: '0 4px 12px rgba(66, 165, 245, 0.4)',
+                transition: 'all 0.3s ease'
+              },
+              '& .MuiSvgIcon-root': {
+                fontSize: 22,
+                margin: '0 8px'
               }
             }}
           >
             <Tab 
-              className="weather-tab"
-              label={isMobile ? '7-Day' : '7-Day Forecast'} 
-              icon={<CalendarToday className="weather-icon" sx={{ fontSize: { xs: 18, sm: 24 } }} />} 
+              label="3-Day Forecast" 
+              icon={<CalendarToday />} 
               iconPosition="start"
             />
             <Tab 
-              className="weather-tab"
-              label={isMobile ? '15-Day' : '15-Day Forecast'} 
-              icon={<TrendingUp className="weather-icon" sx={{ fontSize: { xs: 18, sm: 24 } }} />} 
+              label="7-Day Outlook" 
+              icon={<TrendingUp />} 
+              iconPosition="start"
+            />
+            <Tab 
+              label="15-Day Extended" 
+              icon={<Brightness6 />} 
               iconPosition="start"
             />
           </Tabs>
         </Box>
-        
-        <TabPanel value={tabValue} index={0}>
-          <Typography variant={isMobile ? 'subtitle1' : 'h6'} className="weather-title" sx={{ 
-            mb: { xs: 2, sm: 3 }, 
-            fontWeight: 600,
-            fontSize: { xs: '1.125rem', sm: '1.25rem' }
+
+        {/* Tab Panels */}
+        <Box sx={{ position: 'relative', zIndex: 1 }}>
+          <TabPanel value={tabValue} index={0}>
+            <Typography variant="h4" sx={{ 
+              mb: 4, 
+              fontWeight: 800,
+              background: 'linear-gradient(135deg, #0D47A1 0%, #1976D2 50%, #42A5F5 100%)',
+              backgroundClip: 'text',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 2,
+              textShadow: '0 4px 8px rgba(66, 165, 245, 0.3)'
+            }}>
+              <CalendarToday sx={{ fontSize: 32, color: '#1976D2' }} />
+              3-Day Forecast
+            </Typography>
+            {getForecastCards(3)}
+          </TabPanel>
+
+          <TabPanel value={tabValue} index={1}>
+            <Typography variant="h4" sx={{ 
+              mb: 4, 
+              fontWeight: 800,
+              background: 'linear-gradient(135deg, #0D47A1 0%, #1976D2 50%, #42A5F5 100%)',
+              backgroundClip: 'text',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 2,
+              textShadow: '0 4px 8px rgba(66, 165, 245, 0.3)'
+            }}>
+              <TrendingUp sx={{ fontSize: 32, color: '#1976D2' }} />
+              7-Day Outlook
+            </Typography>
+            {getForecastCards(7)}
+          </TabPanel>
+
+          <TabPanel value={tabValue} index={2}>
+            <Typography variant="h4" sx={{ 
+              mb: 4, 
+              fontWeight: 800,
+              background: 'linear-gradient(135deg, #0D47A1 0%, #1976D2 50%, #42A5F5 100%)',
+              backgroundClip: 'text',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 2,
+              textShadow: '0 4px 8px rgba(66, 165, 245, 0.3)'
+            }}>
+              <Brightness6 sx={{ fontSize: 32, color: '#1976D2' }} />
+              15-Day Extended Forecast
+            </Typography>
+            {getForecastCards(15)}
+          </TabPanel>
+        </Box>
+
+        {/* Enhanced Location Selection Dialog */}
+        <Dialog 
+          open={locationDialogOpen} 
+          onClose={handleLocationDialogClose}
+          maxWidth="sm"
+          fullWidth
+          PaperProps={{
+            sx: {
+              borderRadius: 4,
+              background: `linear-gradient(135deg, rgba(240, 248, 255, 0.98) 0%, rgba(255, 255, 255, 0.95) 100%)`,
+              backdropFilter: 'blur(40px)',
+              border: '1px solid rgba(66, 165, 245, 0.2)',
+              boxShadow: '0 24px 80px rgba(66, 165, 245, 0.2)',
+              overflow: 'hidden',
+              position: 'relative',
+              '&::before': {
+                content: '""',
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                height: 4,
+                background: 'linear-gradient(90deg, #42A5F5, #1E88E5, #1565C0)',
+              }
+            }
+          }}
+        >
+          <DialogTitle sx={{ 
+            textAlign: 'center', 
+            pb: 2,
+            pt: 4,
+            background: `linear-gradient(135deg, #0D47A1 0%, #1976D2 100%)`,
+            backgroundClip: 'text',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            fontWeight: 800,
+            fontSize: '1.5rem',
+            position: 'relative'
           }}>
-            📅 Next 7 Days
-          </Typography>
-          {getForecastCards(7)}
-        </TabPanel>
-        
-        <TabPanel value={tabValue} index={1}>
-          <Typography variant={isMobile ? 'subtitle1' : 'h6'} className="weather-title" sx={{ 
-            mb: { xs: 2, sm: 3 }, 
-            fontWeight: 600,
-            fontSize: { xs: '1.125rem', sm: '1.25rem' }
-          }}>
-            📈 Extended 15-Day Forecast
-          </Typography>
-          {getForecastCards(15)}
-        </TabPanel>
-      </Paper>
-
-      {/* Footer Info */}
-      <Box sx={{ 
-        mt: { xs: 3, sm: 4 }, 
-        p: { xs: 2, sm: 3 }, 
-        bgcolor: 'grey.50', 
-        borderRadius: 2 
-      }}>
-        <Typography variant="body2" color="text.secondary" sx={{ 
-          textAlign: 'center',
-          fontSize: { xs: '0.75rem', sm: '0.875rem' }
-        }}>
-          Weather data sourced from OpenWeatherMap API • Updated every hour • 
-          Coordinates: {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)}
-        </Typography>
-      </Box>
-
-      {/* Location Selection Dialog */}
-      <Dialog 
-        open={locationDialogOpen} 
-        onClose={handleLocationDialogClose}
-        maxWidth="md"
-        fullWidth
-        fullScreen={isSmallMobile}
-        sx={{
-          '& .MuiDialog-paper': {
-            m: { xs: 1, sm: 3 },
-            width: { xs: 'calc(100% - 16px)', sm: '100%' }
-          }
-        }}
-      >
-        <DialogTitle sx={{ pb: 1 }}>
-          <Typography variant="h6" sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 1 }}>
-            <LocationIcon sx={{ color: 'primary.main' }} />
-            Change Weather Location
-          </Typography>
-        </DialogTitle>
-        <DialogContent>
-          <Stack spacing={3} sx={{ mt: 2 }}>
-            
-            {/* Popular Cities */}
-            <Box>
-              <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>
-                📍 Popular Cities
-              </Typography>
-              <Autocomplete
-                value={selectedCity}
-                onChange={(event, newValue) => setSelectedCity(newValue)}
-                options={POPULAR_CITIES}
-                getOptionLabel={(option) => `${option.name}, ${option.country}`}
-                renderInput={(params) => (
-                  <TextField 
-                    {...params} 
-                    label="Select a city"
-                    variant="outlined"
-                    fullWidth
-                  />
-                )}
-                renderOption={(props, option) => (
-                  <Box component="li" {...props}>
-                    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                      <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                        {option.name}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {option.country} • {option.latitude.toFixed(4)}, {option.longitude.toFixed(4)}
-                      </Typography>
-                    </Box>
-                  </Box>
-                )}
-              />
-              {selectedCity && (
-                <Button
-                  onClick={() => handleCitySelect(selectedCity)}
-                  variant="contained"
-                  startIcon={<LocationIcon />}
-                  sx={{ mt: 2 }}
-                  fullWidth
-                >
-                  Use {selectedCity.name}, {selectedCity.country}
-                </Button>
-              )}
-            </Box>
-
-            <Divider />
-
-            {/* Custom Coordinates */}
-            <Box>
-              <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>
-                🌐 Custom Coordinates
-              </Typography>
-              <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2, mb: 2 }}>
-                <TextField
-                  label="Latitude"
-                  type="number"
-                  value={customLatitude}
-                  onChange={(e) => setCustomLatitude(e.target.value)}
-                  placeholder="e.g., 28.6139"
-                  inputProps={{ step: 0.0001, min: -90, max: 90 }}
-                  helperText="Range: -90 to 90"
-                />
-                <TextField
-                  label="Longitude"
-                  type="number"
-                  value={customLongitude}
-                  onChange={(e) => setCustomLongitude(e.target.value)}
-                  placeholder="e.g., 77.2090"
-                  inputProps={{ step: 0.0001, min: -180, max: 180 }}
-                  helperText="Range: -180 to 180"
+            <LocationIcon sx={{ 
+              fontSize: 32, 
+              color: '#1976D2', 
+              mr: 1,
+              animation: 'locationBounce 2s ease-in-out infinite',
+              '@keyframes locationBounce': {
+                '0%, 100%': { transform: 'translateY(0)' },
+                '50%': { transform: 'translateY(-4px)' }
+              }
+            }} />
+            Choose Your Location
+          </DialogTitle>
+          <DialogContent sx={{ pt: 3, pb: 2 }}>
+            <Stack spacing={4}>
+              {/* Popular Cities */}
+              <Box>
+                <Typography variant="h6" sx={{ 
+                  fontWeight: 700, 
+                  mb: 2.5, 
+                  color: '#1565C0',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1
+                }}>
+                  <WbSunny sx={{ fontSize: 24, color: '#FFB74D' }} />
+                  Popular Cities
+                </Typography>
+                <Autocomplete
+                  options={POPULAR_CITIES}
+                  getOptionLabel={(option) => `${option.name}, ${option.country}`}
+                  value={selectedCity}
+                  onChange={(event, value) => {
+                    setSelectedCity(value);
+                    if (value) handleCitySelect(value);
+                  }}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="Search Cities"
+                      variant="outlined"
+                      placeholder="Type to search..."
+                      sx={{
+                        '& .MuiOutlinedInput-root': {
+                          borderRadius: 3,
+                          background: 'rgba(255, 255, 255, 0.8)',
+                          '&:hover .MuiOutlinedInput-notchedOutline': {
+                            borderColor: '#42A5F5'
+                          },
+                          '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                            borderColor: '#1976D2',
+                            borderWidth: 2
+                          }
+                        }
+                      }}
+                      InputProps={{
+                        ...params.InputProps,
+                        startAdornment: <SearchIcon sx={{ mr: 1, color: '#1976D2' }} />
+                      }}
+                    />
+                  )}
                 />
               </Box>
-              <Button
-                onClick={handleCustomLocationSet}
-                variant="outlined"
-                startIcon={<SearchIcon />}
-                fullWidth
-                disabled={!customLatitude || !customLongitude}
-              >
-                Use Custom Coordinates
-              </Button>
-            </Box>
 
-            <Divider />
+              <Divider sx={{ 
+                borderColor: 'rgba(66, 165, 245, 0.2)',
+                '&::before, &::after': {
+                  borderColor: 'rgba(66, 165, 245, 0.2)'
+                }
+              }} />
 
-            {/* Current Location Option */}
-            <Box>
-              <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>
-                📱 Device Location
-              </Typography>
-              <Button
-                onClick={() => {
-                  getCurrentLocation();
-                  setLocationDialogOpen(false);
-                }}
-                variant="outlined"
-                startIcon={gettingLocation ? <CircularProgress size={16} /> : <MyLocation />}
-                fullWidth
-                disabled={gettingLocation}
-                sx={{ 
-                  color: 'primary.main',
-                  borderColor: 'primary.main',
-                  '&:hover': {
-                    bgcolor: 'primary.50'
-                  }
-                }}
-              >
-                {gettingLocation ? 'Getting Your Location...' : 'Use My Current Location'}
-              </Button>
-            </Box>
-          </Stack>
-        </DialogContent>
-        <DialogActions sx={{ p: 3, pt: 1 }}>
-          <Button onClick={handleLocationDialogClose} color="inherit">
-            Cancel
-          </Button>
-        </DialogActions>
-      </Dialog>
+              {/* Custom Coordinates */}
+              <Box>
+                <Typography variant="h6" sx={{ 
+                  fontWeight: 700, 
+                  mb: 2.5, 
+                  color: '#1565C0',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1
+                }}>
+                  <Navigation sx={{ fontSize: 24, color: '#42A5F5' }} />
+                  Custom Coordinates
+                </Typography>
+                <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2, mb: 3 }}>
+                  <TextField
+                    label="Latitude"
+                    type="number"
+                    value={customLatitude}
+                    onChange={(e) => setCustomLatitude(e.target.value)}
+                    placeholder="e.g., 28.6139"
+                    inputProps={{ step: 0.0001, min: -90, max: 90 }}
+                    helperText="Range: -90 to 90"
+                    sx={{
+                      '& .MuiOutlinedInput-root': {
+                        borderRadius: 3,
+                        background: 'rgba(255, 255, 255, 0.8)'
+                      }
+                    }}
+                  />
+                  <TextField
+                    label="Longitude"
+                    type="number"
+                    value={customLongitude}
+                    onChange={(e) => setCustomLongitude(e.target.value)}
+                    placeholder="e.g., 77.2090"
+                    inputProps={{ step: 0.0001, min: -180, max: 180 }}
+                    helperText="Range: -180 to 180"
+                    sx={{
+                      '& .MuiOutlinedInput-root': {
+                        borderRadius: 3,
+                        background: 'rgba(255, 255, 255, 0.8)'
+                      }
+                    }}
+                  />
+                </Box>
+                <Button
+                  onClick={handleCustomLocationSet}
+                  variant="outlined"
+                  startIcon={<SearchIcon />}
+                  fullWidth
+                  disabled={!customLatitude || !customLongitude}
+                  sx={{
+                    borderRadius: 3,
+                    py: 1.5,
+                    borderColor: '#42A5F5',
+                    color: '#1976D2',
+                    fontWeight: 600,
+                    background: 'rgba(66, 165, 245, 0.04)',
+                    '&:hover': {
+                      borderColor: '#1976D2',
+                      bgcolor: 'rgba(66, 165, 245, 0.08)',
+                      transform: 'translateY(-1px)',
+                      boxShadow: '0 4px 12px rgba(66, 165, 245, 0.2)'
+                    },
+                    '&:disabled': {
+                      borderColor: 'rgba(0, 0, 0, 0.12)',
+                      color: 'rgba(0, 0, 0, 0.26)'
+                    },
+                    transition: 'all 0.3s ease'
+                  }}
+                >
+                  Use Custom Coordinates
+                </Button>
+              </Box>
 
-      {/* Floating Action Button for Quick Location Change */}
-      <Fab
-        className="weather-fab"
-        onClick={handleLocationDialogOpen}
-        sx={{
-          position: 'fixed',
-          bottom: 24,
-          right: 24,
-        }}
-      >
-        <LocationIcon className="weather-icon-white" />
-      </Fab>
-    </Container>
+              <Divider sx={{ 
+                borderColor: 'rgba(66, 165, 245, 0.2)',
+                '&::before, &::after': {
+                  borderColor: 'rgba(66, 165, 245, 0.2)'
+                }
+              }} />
+
+              {/* Current Location Option */}
+              <Box>
+                <Typography variant="h6" sx={{ 
+                  fontWeight: 700, 
+                  mb: 2.5, 
+                  color: '#1565C0',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1
+                }}>
+                  <MyLocation sx={{ fontSize: 24, color: '#66BB6A' }} />
+                  Device Location
+                </Typography>
+                <Button
+                  onClick={() => {
+                    getCurrentLocation();
+                    setLocationDialogOpen(false);
+                  }}
+                  variant="contained"
+                  startIcon={gettingLocation ? <CircularProgress size={16} color="inherit" /> : <MyLocation />}
+                  fullWidth
+                  disabled={gettingLocation}
+                  sx={{ 
+                    borderRadius: 3,
+                    py: 1.5,
+                    background: 'linear-gradient(135deg, #42A5F5 0%, #1E88E5 100%)',
+                    fontWeight: 600,
+                    boxShadow: '0 4px 16px rgba(66, 165, 245, 0.3)',
+                    '&:hover': {
+                      background: 'linear-gradient(135deg, #1E88E5 0%, #1565C0 100%)',
+                      transform: 'translateY(-1px)',
+                      boxShadow: '0 6px 20px rgba(66, 165, 245, 0.4)'
+                    },
+                    '&:disabled': {
+                      background: 'rgba(0, 0, 0, 0.12)',
+                      color: 'rgba(0, 0, 0, 0.26)'
+                    },
+                    transition: 'all 0.3s ease'
+                  }}
+                >
+                  {gettingLocation ? 'Getting Your Location...' : 'Use My Current Location'}
+                </Button>
+              </Box>
+            </Stack>
+          </DialogContent>
+          <DialogActions sx={{ p: 3, pt: 1 }}>
+            <Button 
+              onClick={handleLocationDialogClose} 
+              color="inherit"
+              sx={{
+                borderRadius: 3,
+                px: 4,
+                py: 1,
+                fontWeight: 600,
+                '&:hover': {
+                  bgcolor: 'rgba(0, 0, 0, 0.04)',
+                  transform: 'translateY(-1px)'
+                },
+                transition: 'all 0.3s ease'
+              }}
+            >
+              Cancel
+            </Button>
+          </DialogActions>
+        </Dialog>
+
+        {/* Enhanced Floating Action Button */}
+        <Fab
+          onClick={handleLocationDialogOpen}
+          sx={{
+            position: 'fixed',
+            bottom: 32,
+            right: 32,
+            width: 72,
+            height: 72,
+            background: `linear-gradient(135deg, #42A5F5 0%, #1E88E5 100%)`,
+            color: 'white',
+            boxShadow: '0 12px 32px rgba(66, 165, 245, 0.4)',
+            border: '3px solid rgba(255, 255, 255, 0.2)',
+            '&:hover': {
+              background: `linear-gradient(135deg, #1E88E5 0%, #1565C0 100%)`,
+              transform: 'scale(1.1) translateY(-4px)',
+              boxShadow: '0 20px 48px rgba(66, 165, 245, 0.5)'
+            },
+            '&:active': {
+              transform: 'scale(1.05) translateY(-2px)'
+            },
+            transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+            zIndex: 1000,
+            animation: 'fabFloat 4s ease-in-out infinite',
+            '@keyframes fabFloat': {
+              '0%, 100%': { transform: 'translateY(0) scale(1)' },
+              '50%': { transform: 'translateY(-8px) scale(1.02)' }
+            }
+          }}
+        >
+          <LocationIcon sx={{ fontSize: 32 }} />
+        </Fab>
+      </Container>
     </WeatherThemeProvider>
   );
 };

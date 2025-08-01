@@ -8,141 +8,152 @@ export const weatherTheme = createTheme({
   palette: {
     ...agriculturalTheme.palette,
     primary: {
-      light: designTokens.colors.weather[300],
+      light: designTokens.colors.weather[200],
       main: designTokens.colors.weather[500],
-      dark: designTokens.colors.weather[700],
+      dark: designTokens.colors.weather[600],
       contrastText: '#ffffff',
     },
     background: {
-      default: designTokens.colors.weather[50],
-      paper: '#ffffff',
+      default: '#FAFBFE', // Ultra light blue-tinted white
+      paper: '#FFFFFF',
+    },
+    // Add bright secondary colors
+    secondary: {
+      light: designTokens.colors.weather[100],
+      main: designTokens.colors.weather[300],
+      dark: designTokens.colors.weather[400],
+      contrastText: '#1F2937',
     },
   },
   
   components: {
     ...agriculturalTheme.components,
     
-    // Weather Card Styling
+    // Weather Card Styling - Light and Bright
     MuiCard: {
       styleOverrides: {
         root: {
           borderRadius: designTokens.borderRadius.xl,
-          background: `linear-gradient(135deg, ${designTokens.colors.weather[50]} 0%, #ffffff 100%)`,
-          border: `1px solid ${designTokens.colors.weather[200]}`,
-          boxShadow: `0 8px 32px rgba(33, 150, 243, 0.1)`,
-          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+          background: '#FFFFFF',
+          border: `1px solid ${designTokens.colors.weather[100]}`,
+          boxShadow: `0 2px 8px rgba(14, 165, 233, 0.04)`, // Much lighter shadow
+          transition: 'all 0.2s ease-in-out',
           overflow: 'hidden',
           '&:hover': {
-            boxShadow: `0 12px 40px rgba(33, 150, 243, 0.15)`,
-            transform: 'translateY(-4px)',
-            borderColor: designTokens.colors.weather[300],
+            boxShadow: `0 4px 16px rgba(14, 165, 233, 0.08)`, // Subtle hover shadow
+            transform: 'translateY(-1px)', // Reduced movement
+            borderColor: designTokens.colors.weather[200],
           },
           // Weather data card specific styling
           '&.weather-data-card': {
-            background: `linear-gradient(135deg, ${designTokens.colors.weather[100]} 0%, ${designTokens.colors.weather[50]} 100%)`,
-            borderColor: designTokens.colors.weather[200],
+            background: `linear-gradient(135deg, #FFFFFF 0%, ${designTokens.colors.weather[50]} 100%)`,
+            borderColor: designTokens.colors.weather[100],
           },
           // Forecast card styling
           '&.forecast-card': {
-            background: `linear-gradient(145deg, ${designTokens.colors.weather[50]} 0%, #ffffff 100%)`,
+            background: '#FFFFFF',
             borderColor: designTokens.colors.weather[100],
+            boxShadow: `0 1px 4px rgba(14, 165, 233, 0.06)`,
           },
         },
       },
     },
     
-    // Weather Paper Components
+    // Weather Paper Components - Light and Airy
     MuiPaper: {
       styleOverrides: {
         root: {
           borderRadius: designTokens.borderRadius.lg,
-          backgroundColor: 'rgba(255, 255, 255, 0.9)',
-          backdropFilter: 'blur(10px)',
+          backgroundColor: '#FFFFFF',
+          boxShadow: `0 1px 3px rgba(14, 165, 233, 0.05)`, // Much lighter shadow
           // Weather overview paper
           '&.weather-overview': {
-            background: `linear-gradient(135deg, ${designTokens.colors.weather[600]} 0%, ${designTokens.colors.weather[800]} 100%)`,
+            background: `linear-gradient(135deg, ${designTokens.colors.weather[400]} 0%, ${designTokens.colors.weather[500]} 100%)`,
             color: '#ffffff',
             borderRadius: designTokens.borderRadius.xl,
             padding: designTokens.spacing[6],
-            boxShadow: `0 16px 64px rgba(33, 150, 243, 0.2)`,
+            boxShadow: `0 4px 20px rgba(14, 165, 233, 0.15)`, // Lighter shadow
           },
           // Current weather display
           '&.current-weather': {
-            background: `linear-gradient(135deg, ${designTokens.colors.weather[500]} 0%, ${designTokens.colors.weather[700]} 100%)`,
+            background: `linear-gradient(135deg, ${designTokens.colors.weather[300]} 0%, ${designTokens.colors.weather[400]} 100%)`, // Brighter gradient
             color: '#ffffff',
             textAlign: 'center',
             padding: designTokens.spacing[8],
             borderRadius: designTokens.borderRadius.xl,
-            boxShadow: `0 12px 48px rgba(33, 150, 243, 0.25)`,
+            boxShadow: `0 6px 24px rgba(14, 165, 233, 0.12)`, // Lighter shadow
           },
         },
       },
     },
     
-    // Weather Buttons
+    // Weather Buttons - Light and Bright
     MuiButton: {
       styleOverrides: {
         root: {
-          ...agriculturalTheme.components?.MuiButton?.styleOverrides?.root,
           // Weather action buttons
           '&.weather-action': {
-            background: `linear-gradient(135deg, ${designTokens.colors.weather[500]} 0%, ${designTokens.colors.weather[600]} 100%)`,
+            background: `linear-gradient(135deg, ${designTokens.colors.weather[400]} 0%, ${designTokens.colors.weather[500]} 100%)`,
             color: '#ffffff',
             borderRadius: designTokens.borderRadius.lg,
             padding: `${designTokens.spacing[3]} ${designTokens.spacing[6]}`,
-            boxShadow: `0 4px 16px rgba(33, 150, 243, 0.3)`,
+            boxShadow: `0 2px 8px rgba(14, 165, 233, 0.2)`, // Lighter shadow
+            border: 'none',
+            fontWeight: '600',
             '&:hover': {
-              background: `linear-gradient(135deg, ${designTokens.colors.weather[600]} 0%, ${designTokens.colors.weather[700]} 100%)`,
-              boxShadow: `0 6px 24px rgba(33, 150, 243, 0.4)`,
-              transform: 'translateY(-2px)',
+              background: `linear-gradient(135deg, ${designTokens.colors.weather[500]} 0%, ${designTokens.colors.weather[600]} 100%)`,
+              boxShadow: `0 4px 12px rgba(14, 165, 233, 0.25)`,
+              transform: 'translateY(-1px)', // Reduced movement
             },
           },
           // Location button
           '&.location-button': {
-            background: `linear-gradient(135deg, ${designTokens.colors.weather[400]} 0%, ${designTokens.colors.weather[500]} 100%)`,
+            background: `linear-gradient(135deg, ${designTokens.colors.weather[300]} 0%, ${designTokens.colors.weather[400]} 100%)`,
             color: '#ffffff',
             borderRadius: designTokens.borderRadius.full,
             minWidth: '48px',
             minHeight: '48px',
+            boxShadow: `0 2px 8px rgba(14, 165, 233, 0.15)`,
           },
         },
       },
     },
     
-    // Weather Chips
+    // Weather Chips - Light and Clean
     MuiChip: {
       styleOverrides: {
         root: {
-          ...agriculturalTheme.components?.MuiChip?.styleOverrides?.root,
           // Weather condition chips
           '&.weather-chip': {
-            background: `linear-gradient(135deg, ${designTokens.colors.weather[100]} 0%, ${designTokens.colors.weather[200]} 100%)`,
-            color: designTokens.colors.weather[800],
-            fontWeight: designTokens.typography.fontWeight.semibold,
-            border: `1px solid ${designTokens.colors.weather[300]}`,
+            background: designTokens.colors.weather[50],
+            color: designTokens.colors.weather[700],
+            fontWeight: designTokens.typography.fontWeight.medium,
+            border: `1px solid ${designTokens.colors.weather[200]}`,
+            borderRadius: designTokens.borderRadius.full,
           },
           // Temperature chips
           '&.temperature-chip': {
-            background: `linear-gradient(135deg, ${designTokens.colors.weather[500]} 0%, ${designTokens.colors.weather[600]} 100%)`,
+            background: `linear-gradient(135deg, ${designTokens.colors.weather[400]} 0%, ${designTokens.colors.weather[500]} 100%)`,
             color: '#ffffff',
-            fontWeight: designTokens.typography.fontWeight.bold,
+            fontWeight: designTokens.typography.fontWeight.semibold,
             fontSize: designTokens.typography.fontSize.lg,
             height: '36px',
             padding: `0 ${designTokens.spacing[4]}`,
+            border: 'none',
+            borderRadius: designTokens.borderRadius.lg,
           },
         },
       },
     },
     
-    // Weather Typography
+    // Weather Typography - Light and Modern
     MuiTypography: {
       styleOverrides: {
         root: {
           // Weather titles
           '&.weather-title': {
-            color: designTokens.colors.weather[800],
-            fontWeight: designTokens.typography.fontWeight.bold,
-            textShadow: '0 1px 2px rgba(0, 0, 0, 0.1)',
+            color: designTokens.colors.weather[600],
+            fontWeight: designTokens.typography.fontWeight.semibold,
           },
           // Weather values (temperature, humidity, etc.)
           '&.weather-value': {
@@ -152,27 +163,27 @@ export const weatherTheme = createTheme({
           },
           // Weather descriptions
           '&.weather-description': {
-            color: designTokens.colors.weather[600],
-            fontWeight: designTokens.typography.fontWeight.medium,
+            color: '#6B7280', // Neutral gray
+            fontWeight: designTokens.typography.fontWeight.normal,
           },
           // Current weather text on dark background
           '&.weather-current-text': {
             color: '#ffffff',
-            textShadow: '0 2px 4px rgba(0, 0, 0, 0.3)',
+            textShadow: '0 1px 2px rgba(0, 0, 0, 0.1)', // Lighter text shadow
           },
         },
       },
     },
     
-    // Weather Tabs
+    // Weather Tabs - Light and Clean
     MuiTabs: {
       styleOverrides: {
         root: {
-          ...agriculturalTheme.components?.MuiTabs?.styleOverrides?.root,
           '&.weather-tabs': {
-            backgroundColor: designTokens.colors.weather[100],
+            backgroundColor: designTokens.colors.weather[50],
             borderRadius: designTokens.borderRadius.lg,
             padding: designTokens.spacing[1],
+            border: `1px solid ${designTokens.colors.weather[100]}`,
           },
         },
         indicator: {
@@ -184,14 +195,19 @@ export const weatherTheme = createTheme({
     MuiTab: {
       styleOverrides: {
         root: {
-          ...agriculturalTheme.components?.MuiTab?.styleOverrides?.root,
           '&.weather-tab': {
             borderRadius: designTokens.borderRadius.md,
-            color: designTokens.colors.weather[600],
+            color: designTokens.colors.weather[500],
+            fontWeight: '500',
             '&.Mui-selected': {
-              backgroundColor: designTokens.colors.weather[500],
+              backgroundColor: designTokens.colors.weather[400],
               color: '#ffffff',
-              boxShadow: `0 2px 8px rgba(33, 150, 243, 0.3)`,
+              fontWeight: '600',
+              boxShadow: `0 2px 4px rgba(14, 165, 233, 0.2)`,
+            },
+            '&:hover': {
+              backgroundColor: designTokens.colors.weather[100],
+              color: designTokens.colors.weather[600],
             },
           },
         },
@@ -223,14 +239,14 @@ export const weatherTheme = createTheme({
     MuiFab: {
       styleOverrides: {
         root: {
-          ...agriculturalTheme.components?.MuiFab?.styleOverrides?.root,
           '&.weather-fab': {
-            background: `linear-gradient(135deg, ${designTokens.colors.weather[500]} 0%, ${designTokens.colors.weather[600]} 100%)`,
+            background: `linear-gradient(135deg, ${designTokens.colors.weather[400]} 0%, ${designTokens.colors.weather[500]} 100%)`,
             color: '#ffffff',
-            boxShadow: `0 8px 32px rgba(33, 150, 243, 0.3)`,
+            boxShadow: `0 4px 16px rgba(14, 165, 233, 0.2)`, // Lighter shadow
             '&:hover': {
-              background: `linear-gradient(135deg, ${designTokens.colors.weather[600]} 0%, ${designTokens.colors.weather[700]} 100%)`,
-              boxShadow: `0 12px 40px rgba(33, 150, 243, 0.4)`,
+              background: `linear-gradient(135deg, ${designTokens.colors.weather[500]} 0%, ${designTokens.colors.weather[600]} 100%)`,
+              boxShadow: `0 6px 20px rgba(14, 165, 233, 0.25)`,
+              transform: 'scale(1.05)', // Subtle scale instead of heavy shadow
             },
           },
         },
@@ -260,11 +276,11 @@ export const weatherStyles = {
     secondary: designTokens.colors.weather[600],
   },
   
-  // Box shadows for weather elements
+  // Box shadows for weather elements - Lighter and more subtle
   shadows: {
-    weatherCard: `0 8px 32px rgba(33, 150, 243, 0.1)`,
-    weatherCardHover: `0 12px 40px rgba(33, 150, 243, 0.15)`,
-    currentWeather: `0 16px 64px rgba(33, 150, 243, 0.2)`,
-    weatherButton: `0 4px 16px rgba(33, 150, 243, 0.3)`,
+    weatherCard: `0 2px 8px rgba(14, 165, 233, 0.06)`,
+    weatherCardHover: `0 4px 16px rgba(14, 165, 233, 0.1)`,
+    currentWeather: `0 6px 24px rgba(14, 165, 233, 0.15)`,
+    weatherButton: `0 2px 8px rgba(14, 165, 233, 0.2)`,
   },
 };
