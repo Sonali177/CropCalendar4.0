@@ -66,6 +66,7 @@ import {
 } from '@mui/icons-material';
 import { styled, alpha, keyframes } from '@mui/material/styles';
 import soilTestingCentersAPI, { TestingCenter } from '../services/soilTestingCentersAPI';
+import MapLocationPicker from '../components/MapLocationPicker';
 
 // Keyframe animations for organic movement
 const floatAnimation = keyframes`
@@ -389,6 +390,7 @@ const SoilTestBookingPage: React.FC = () => {
   const [testingCenters, setTestingCenters] = useState<TestingCenter[]>([]);
   const [loadingCenters, setLoadingCenters] = useState(false);
   const [centerError, setCenterError] = useState<string | null>(null);
+  const [showLocationMap, setShowLocationMap] = useState(false);
 
   const steps = [
     'Personal Information',
@@ -426,6 +428,16 @@ const SoilTestBookingPage: React.FC = () => {
       ...prev,
       [field]: value
     }));
+  };
+
+  // Handle map location selection
+  const handleMapLocationSelect = (lat: number, lng: number) => {
+    const address = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+    handleInputChange('address', address);
+    // Auto-close map after selection
+    setTimeout(() => {
+      setShowLocationMap(false);
+    }, 2000);
   };
 
   const fetchTestingCenters = async (state: string, city?: string) => {
@@ -575,6 +587,63 @@ const SoilTestBookingPage: React.FC = () => {
                 onChange={(e) => handleInputChange('pincode', e.target.value)}
               />
             </Stack>
+
+            {/* Map Location Picker */}
+            <Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
+                <Typography variant="h6" sx={{ color: '#2E7D32', fontWeight: 600 }}>
+                  📍 Location on Map (Optional)
+                </Typography>
+                <Button
+                  variant={showLocationMap ? "contained" : "outlined"}
+                  color="primary"
+                  size="small"
+                  onClick={() => setShowLocationMap(!showLocationMap)}
+                  startIcon={<LocationOn />}
+                  sx={{ borderRadius: 2 }}
+                >
+                  {showLocationMap ? 'Hide Map' : 'Show Map'}
+                </Button>
+              </Box>
+              
+              {showLocationMap && (
+                <Fade in timeout={500}>
+                  <Box>
+                    <Alert severity="info" sx={{ mb: 2 }}>
+                      <Typography variant="body2">
+                        <strong>📍 Mark your farm location:</strong>
+                        <br />
+                        • Use "Get Location" button for current position
+                        <br />
+                        • Or click on the map to mark your farm location
+                        <br />
+                        • This helps us find the nearest testing centers
+                      </Typography>
+                    </Alert>
+                    
+                    <MapLocationPicker
+                      onLocationSelect={handleMapLocationSelect}
+                      height={350}
+                      showCurrentLocation={true}
+                    />
+                    
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 1 }}>
+                      <Typography variant="caption" color="text.secondary">
+                        💡 Your exact farm location helps us recommend the best testing centers
+                      </Typography>
+                      <Button
+                        variant="text"
+                        size="small"
+                        onClick={() => setShowLocationMap(false)}
+                        sx={{ minWidth: 'auto' }}
+                      >
+                        Close Map
+                      </Button>
+                    </Box>
+                  </Box>
+                </Fade>
+              )}
+            </Box>
 
             {/* Testing Centers Section */}
             {bookingData.state && (

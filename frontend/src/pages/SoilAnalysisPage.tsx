@@ -66,6 +66,7 @@ import {
 } from '@mui/icons-material';
 import { styled, alpha, keyframes } from '@mui/material/styles';
 import { soilAnalysisAPI } from '../services/soilAnalysisAPI';
+import MapLocationPicker from '../components/MapLocationPicker';
 
 // Define interfaces
 interface LocationData {
@@ -82,6 +83,27 @@ interface SoilAnalysisData {
   confidence: number;
   riskLevel: string;
   recommendations: string[];
+  cropRecommendations?: {
+    totalAnalyzed: number;
+    recommendedCount: number;
+    recommendations: Array<{
+      name: string;
+      scientificName: string;
+      category: string;
+      suitabilityScore: number;
+      confidence: number;
+      reasons: string[];
+      warnings: string[];
+      recommendations: string[];
+      expectedYield: string;
+      difficulty: string;
+      plantingWindow: {
+        status: string;
+        season: string;
+        period: string;
+      };
+    }>;
+  };
   composition: {
     sand: number;
     clay: number;
@@ -517,6 +539,7 @@ const SoilAnalysisPage: React.FC = () => {
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showMap, setShowMap] = useState(false);
   const [analysisData, setAnalysisData] = useState<SoilAnalysisData | null>(null);
   const [expandedSection, setExpandedSection] = useState<string | false>(false);
 
@@ -574,6 +597,19 @@ const SoilAnalysisPage: React.FC = () => {
     setSearchResults([]);
   };
 
+  // Handle map location selection
+  const handleMapLocationSelect = (lat: number, lng: number) => {
+    setLocation({
+      latitude: lat.toString(),
+      longitude: lng.toString()
+    });
+    setCitySearch(`${lat.toFixed(4)}, ${lng.toFixed(4)}`);
+    // Auto-hide map after selection for better UX
+    setTimeout(() => {
+      setShowMap(false);
+    }, 2000);
+  };
+
   // Perform soil analysis
   const performAnalysis = async () => {
     if (!location.latitude || !location.longitude) {
@@ -605,6 +641,7 @@ const SoilAnalysisPage: React.FC = () => {
           riskLevel: (apiData.soilHealthScore?.overall >= 80) ? 'Low Risk' : 
                     (apiData.soilHealthScore?.overall >= 60) ? 'Medium Risk' : 'High Risk',
           recommendations: apiData.recommendations?.map((rec: any) => rec.action || rec.description) || ['No recommendations available'],
+          cropRecommendations: apiData.cropRecommendations || null,
           composition: {
             sand: Number(apiData.soilParameters?.composition?.sand || (Math.random() * 30 + 20).toFixed(1)),
             clay: Number(apiData.soilParameters?.composition?.clay || (Math.random() * 25 + 15).toFixed(1)),
@@ -738,14 +775,79 @@ const SoilAnalysisPage: React.FC = () => {
                   sx={{ 
                     bgcolor: 'primary.main',
                     color: 'white',
-                    '&:hover': { bgcolor: 'primary.dark' }
+                    '&:hover': { bgcolor: 'primary.dark' },
+                    mr: 1
                   }}
                 >
                   <MyLocation />
                 </IconButton>
               </Tooltip>
+              <Tooltip title={showMap ? "Hide Map" : "Show Map"}>
+                <IconButton 
+                  onClick={() => setShowMap(!showMap)}
+                  sx={{ 
+                    bgcolor: showMap ? 'secondary.main' : 'primary.main',
+                    color: 'white',
+                    '&:hover': { bgcolor: showMap ? 'secondary.dark' : 'primary.dark' }
+                  }}
+                >
+                  <LocationOn />
+                </IconButton>
+              </Tooltip>
             </Box>
           </Box>
+
+          {/* Interactive Map Section */}
+          {showMap && (
+            <Fade in timeout={500}>
+              <Box sx={{ mt: 3 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+                  <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <LocationOn color="primary" />
+                    Interactive Map Location Picker
+                  </Typography>
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    onClick={() => setShowMap(false)}
+                    sx={{ borderRadius: 2 }}
+                  >
+                    Close Map
+                  </Button>
+                </Box>
+                
+                <Alert severity="info" sx={{ mb: 2 }}>
+                  <Typography variant="body2">
+                    <strong>How to use:</strong>
+                    <br />
+                    • Click the blue "Get Location" button to use your current location
+                    <br />
+                    • Or click anywhere on the map to select a specific location
+                    <br />
+                    • The coordinates will automatically fill in the form above
+                  </Typography>
+                </Alert>
+                
+                <MapLocationPicker
+                  onLocationSelect={handleMapLocationSelect}
+                  initialLocation={
+                    location.latitude && location.longitude 
+                      ? { 
+                          lat: parseFloat(location.latitude), 
+                          lng: parseFloat(location.longitude) 
+                        } 
+                      : undefined
+                  }
+                  height={400}
+                  showCurrentLocation={true}
+                />
+                
+                <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
+                  💡 Tip: Use your current location for the most accurate soil analysis results
+                </Typography>
+              </Box>
+            </Fade>
+          )}
 
           <Box sx={{ mt: 3, display: 'flex', gap: 2, alignItems: 'center' }}>
             <NatureTextField
@@ -952,6 +1054,111 @@ const SoilAnalysisPage: React.FC = () => {
               </List>
             </AccordionDetails>
           </ResultCard>
+
+          {/* Crop Recommendations */}
+          {analysisData.cropRecommendations && (
+            <ResultCard 
+              expanded={expandedSection === 'crops'}
+              onChange={handleAccordionChange('crops')}
+            >
+              <AccordionSummary expandIcon={<ExpandMore />}>
+                <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Grass color="primary" />
+                  Recommended Crops ({analysisData.cropRecommendations.recommendedCount})
+                </Typography>
+              </AccordionSummary>
+              <AccordionDetails>
+                <Box sx={{ mb: 2 }}>
+                  <Typography variant="body2" color="text.secondary">
+                    Based on soil analysis, {analysisData.cropRecommendations.recommendedCount} out of {analysisData.cropRecommendations.totalAnalyzed} crops are suitable for your soil conditions.
+                  </Typography>
+                </Box>
+                
+                <Box sx={{ display: 'grid', gap: 2 }}>
+                  {analysisData.cropRecommendations.recommendations.slice(0, 6).map((crop, index) => (
+                    <Card key={index} variant="outlined" sx={{ p: 2 }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
+                        <Box>
+                          <Typography variant="h6" component="h3" sx={{ textTransform: 'capitalize', fontWeight: 'bold' }}>
+                            {crop.name}
+                          </Typography>
+                          <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>
+                            {crop.scientificName} • {crop.category}
+                          </Typography>
+                        </Box>
+                        <Box sx={{ textAlign: 'right' }}>
+                          <Chip 
+                            label={`${crop.suitabilityScore}% Suitable`}
+                            color={crop.suitabilityScore >= 80 ? 'success' : crop.suitabilityScore >= 60 ? 'warning' : 'default'}
+                            size="small"
+                          />
+                          <Typography variant="caption" display="block" color="text.secondary">
+                            {crop.expectedYield} Yield
+                          </Typography>
+                        </Box>
+                      </Box>
+
+                      <Box sx={{ mb: 2 }}>
+                        <Typography variant="body2" sx={{ mb: 1 }}>
+                          <strong>Planting Season:</strong> {crop.plantingWindow.season} ({crop.plantingWindow.period})
+                        </Typography>
+                        <Typography variant="body2">
+                          <strong>Difficulty:</strong> {crop.difficulty}
+                        </Typography>
+                      </Box>
+
+                      {crop.reasons.length > 0 && (
+                        <Box sx={{ mb: 1 }}>
+                          <Typography variant="body2" sx={{ fontWeight: 'medium', color: 'success.main', mb: 0.5 }}>
+                            ✓ Why this crop works:
+                          </Typography>
+                          {crop.reasons.slice(0, 2).map((reason, idx) => (
+                            <Typography key={idx} variant="body2" sx={{ fontSize: '0.875rem', ml: 2 }}>
+                              • {reason}
+                            </Typography>
+                          ))}
+                        </Box>
+                      )}
+
+                      {crop.warnings.length > 0 && (
+                        <Box sx={{ mb: 1 }}>
+                          <Typography variant="body2" sx={{ fontWeight: 'medium', color: 'warning.main', mb: 0.5 }}>
+                            ⚠ Considerations:
+                          </Typography>
+                          {crop.warnings.slice(0, 2).map((warning, idx) => (
+                            <Typography key={idx} variant="body2" sx={{ fontSize: '0.875rem', ml: 2 }}>
+                              • {warning}
+                            </Typography>
+                          ))}
+                        </Box>
+                      )}
+
+                      {crop.recommendations.length > 0 && (
+                        <Box>
+                          <Typography variant="body2" sx={{ fontWeight: 'medium', color: 'info.main', mb: 0.5 }}>
+                            💡 Recommendations:
+                          </Typography>
+                          {crop.recommendations.slice(0, 1).map((rec, idx) => (
+                            <Typography key={idx} variant="body2" sx={{ fontSize: '0.875rem', ml: 2 }}>
+                              • {rec}
+                            </Typography>
+                          ))}
+                        </Box>
+                      )}
+                    </Card>
+                  ))}
+                </Box>
+
+                {analysisData.cropRecommendations.recommendations.length > 6 && (
+                  <Box sx={{ mt: 2, textAlign: 'center' }}>
+                    <Typography variant="body2" color="text.secondary">
+                      + {analysisData.cropRecommendations.recommendations.length - 6} more crops recommended
+                    </Typography>
+                  </Box>
+                )}
+              </AccordionDetails>
+            </ResultCard>
+          )}
         </Box>
       )}
     </AgricultureContainer>

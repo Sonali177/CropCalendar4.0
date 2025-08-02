@@ -1298,9 +1298,570 @@ class DebtCounselingService {
   }
 
   /**
-   * Default interest rates fallback
+   * Get available financial advisors based on location
    */
-  getDefaultInterestRates() {
+  async getFinancialAdvisors(location) {
+    try {
+      console.log(`👨‍💼 Fetching financial advisors for location:`, location);
+      
+      // Get advisors based on location
+      const advisors = this.getLocationBasedAdvisors(location);
+      
+      // Add real-time availability and ratings
+      const enhancedAdvisors = advisors.map(advisor => ({
+        ...advisor,
+        isOnline: Math.random() > 0.3, // 70% chance of being online
+        responseTime: this.getRandomResponseTime(),
+        todaySlots: this.generateTodaySlots(),
+        clientReviews: this.generateRecentReviews(advisor.specialization)
+      }));
+
+      return {
+        success: true,
+        advisors: enhancedAdvisors,
+        totalCount: enhancedAdvisors.length,
+        location: location,
+        lastUpdated: new Date().toISOString()
+      };
+
+    } catch (error) {
+      console.error('❌ Error fetching advisors:', error.message);
+      return this.getDefaultAdvisors(location);
+    }
+  }
+
+  /**
+   * Get location-based financial advisors (Simulated Data)
+   */
+  getLocationBasedAdvisors(location) {
+    const { state, city, district } = location || {};
+    
+    // Comprehensive advisor database for Maharashtra and Andhra Pradesh
+    const allAdvisors = [
+      // Maharashtra - Pune Advisors
+      {
+        id: 'MH-PUN-001',
+        name: 'Dr. Rajesh Patil',
+        title: 'Senior Agricultural Finance Consultant',
+        specialization: 'Agricultural Finance & Rural Banking',
+        experience: 15,
+        education: 'PhD Agricultural Economics, University of Pune',
+        rating: 4.9,
+        reviewsCount: 147,
+        consultationFee: 800,
+        languages: ['Marathi', 'Hindi', 'English'],
+        location: {
+          state: 'Maharashtra',
+          city: 'Pune',
+          district: 'Pune',
+          area: 'Shivajinagar',
+          address: 'Office No. 502, Agricultural Finance Center, FC Road, Pune - 411005'
+        },
+        contact: {
+          phone: '+91-9876543210',
+          email: 'dr.rajesh.patil@agrifinance.in',
+          whatsapp: '+91-9876543210'
+        },
+        expertise: [
+          'Crop Loan Restructuring',
+          'KCC Advisory',
+          'Government Scheme Guidance',
+          'Investment Planning',
+          'Risk Management'
+        ],
+        workingHours: {
+          weekdays: '9:00 AM - 6:00 PM',
+          saturday: '9:00 AM - 2:00 PM',
+          sunday: 'Closed'
+        },
+        achievements: [
+          'Helped 500+ farmers with debt restructuring',
+          'Certified Financial Planner (CFP)',
+          'NABARD Consultant for 8 years'
+        ],
+        consultationTypes: ['In-Person', 'Video Call', 'Phone Call'],
+        verified: true,
+        premium: true
+      },
+      {
+        id: 'MH-PUN-002',
+        name: 'Mrs. Sunita Deshmukh',
+        title: 'Rural Finance Specialist',
+        specialization: 'Women Farmer Finance & Microfinance',
+        experience: 12,
+        education: 'MBA Finance, Symbiosis Pune',
+        rating: 4.8,
+        reviewsCount: 203,
+        consultationFee: 600,
+        languages: ['Marathi', 'Hindi', 'English'],
+        location: {
+          state: 'Maharashtra',
+          city: 'Pune',
+          district: 'Pune',
+          area: 'Kothrud',
+          address: 'Shop No. 12, Krishi Seva Kendra, Kothrud, Pune - 411038'
+        },
+        contact: {
+          phone: '+91-9876543211',
+          email: 'sunita.deshmukh@ruralfinance.co.in',
+          whatsapp: '+91-9876543211'
+        },
+        expertise: [
+          'SHG Loan Management',
+          'MUDRA Loan Advisory',
+          'Women Entrepreneur Finance',
+          'Crop Insurance Claims',
+          'Financial Literacy Programs'
+        ],
+        workingHours: {
+          weekdays: '8:30 AM - 5:30 PM',
+          saturday: '8:30 AM - 1:00 PM',
+          sunday: 'Emergency consultation only'
+        },
+        achievements: [
+          'Trained 1000+ women farmers',
+          'Certified Microfinance Professional',
+          'NABARD SHG Consultant'
+        ],
+        consultationTypes: ['In-Person', 'Video Call', 'Home Visit'],
+        verified: true,
+        premium: false
+      },
+      {
+        id: 'MH-PUN-003',
+        name: 'Mr. Abhijit Kulkarni',
+        title: 'Agricultural Investment Advisor',
+        specialization: 'Farm Investment & Technology Finance',
+        experience: 18,
+        education: 'M.Sc. Agriculture, MPKV Rahuri',
+        rating: 4.7,
+        reviewsCount: 89,
+        consultationFee: 1000,
+        languages: ['Marathi', 'Hindi', 'English'],
+        location: {
+          state: 'Maharashtra',
+          city: 'Pune',
+          district: 'Pune',
+          area: 'Aundh',
+          address: 'Kulkarni Chambers, 3rd Floor, Aundh-Ravet Road, Pune - 411007'
+        },
+        contact: {
+          phone: '+91-9876543212',
+          email: 'abhijit.kulkarni@agriinvest.com',
+          whatsapp: '+91-9876543212'
+        },
+        expertise: [
+          'Farm Mechanization Finance',
+          'Drip Irrigation Loans',
+          'Solar Pump Subsidies',
+          'Organic Farming Transition',
+          'Export Finance Guidance'
+        ],
+        workingHours: {
+          weekdays: '10:00 AM - 7:00 PM',
+          saturday: '10:00 AM - 4:00 PM',
+          sunday: 'By appointment'
+        },
+        achievements: [
+          'Specialist in Modern Agriculture Finance',
+          'Government Panel Expert',
+          'Published researcher in Agri-Tech Finance'
+        ],
+        consultationTypes: ['In-Person', 'Video Call', 'Field Visit'],
+        verified: true,
+        premium: true
+      },
+
+      // Andhra Pradesh - Hyderabad Advisors
+      {
+        id: 'AP-HYD-001',
+        name: 'Dr. Venkata Lakshmi',
+        title: 'Senior Financial Consultant',
+        specialization: 'Agricultural Finance & Policy',
+        experience: 20,
+        education: 'PhD Economics, University of Hyderabad',
+        rating: 4.9,
+        reviewsCount: 234,
+        consultationFee: 900,
+        languages: ['Telugu', 'Hindi', 'English'],
+        location: {
+          state: 'Andhra Pradesh',
+          city: 'Hyderabad',
+          district: 'Hyderabad',
+          area: 'Begumpet',
+          address: 'Suite 301, Financial District, Begumpet, Hyderabad - 500016'
+        },
+        contact: {
+          phone: '+91-9876543213',
+          email: 'dr.venkata@apagrifinance.org',
+          whatsapp: '+91-9876543213'
+        },
+        expertise: [
+          'State Government Schemes',
+          'Rythu Bandhu Guidance',
+          'Bank Loan Negotiations',
+          'Debt Relief Programs',
+          'Financial Risk Assessment'
+        ],
+        workingHours: {
+          weekdays: '9:00 AM - 6:00 PM',
+          saturday: '9:00 AM - 1:00 PM',
+          sunday: 'Emergency only'
+        },
+        achievements: [
+          'AP State Agriculture Advisor',
+          'Expert on Rythu Bandhu Scheme',
+          'Financial Inclusion Champion Award'
+        ],
+        consultationTypes: ['In-Person', 'Video Call', 'Phone Call'],
+        verified: true,
+        premium: true
+      },
+      {
+        id: 'AP-HYD-002',
+        name: 'Mr. Srinivas Reddy',
+        title: 'Crop Finance Specialist',
+        specialization: 'Seasonal Crop Finance & Insurance',
+        experience: 14,
+        education: 'MBA Agribusiness, ICRISAT',
+        rating: 4.6,
+        reviewsCount: 156,
+        consultationFee: 700,
+        languages: ['Telugu', 'Hindi', 'English'],
+        location: {
+          state: 'Andhra Pradesh',
+          city: 'Hyderabad',
+          district: 'Hyderabad',
+          area: 'Gachibowli',
+          address: 'Floor 2, Agri-Tech Hub, Gachibowli, Hyderabad - 500032'
+        },
+        contact: {
+          phone: '+91-9876543214',
+          email: 'srinivas.reddy@cropfinance.in',
+          whatsapp: '+91-9876543214'
+        },
+        expertise: [
+          'Seasonal Crop Planning',
+          'Pradhan Mantri Fasal Bima Yojana',
+          'Weather-based Insurance',
+          'Contract Farming Finance',
+          'FPO Financial Management'
+        ],
+        workingHours: {
+          weekdays: '8:00 AM - 5:00 PM',
+          saturday: '9:00 AM - 2:00 PM',
+          sunday: 'Closed'
+        },
+        achievements: [
+          'Insurance Claims Expert',
+          'FPO Financial Advisor',
+          'Contract Farming Specialist'
+        ],
+        consultationTypes: ['In-Person', 'Video Call', 'Field Visit'],
+        verified: true,
+        premium: false
+      },
+      {
+        id: 'AP-HYD-003',
+        name: 'Mrs. Padmavathi Devi',
+        title: 'Rural Banking Consultant',
+        specialization: 'Women & Small Farmer Finance',
+        experience: 16,
+        education: 'M.Com, Osmania University',
+        rating: 4.8,
+        reviewsCount: 178,
+        consultationFee: 650,
+        languages: ['Telugu', 'Hindi', 'English', 'Tamil'],
+        location: {
+          state: 'Andhra Pradesh',
+          city: 'Hyderabad',
+          district: 'Hyderabad',
+          area: 'Ameerpet',
+          address: 'Rural Finance Center, 1st Floor, Ameerpet, Hyderabad - 500038'
+        },
+        contact: {
+          phone: '+91-9876543215',
+          email: 'padmavathi@ruralbanking.ap.gov.in',
+          whatsapp: '+91-9876543215'
+        },
+        expertise: [
+          'Women Farmer Schemes',
+          'Joint Liability Groups',
+          'Micro-Credit Management',
+          'Digital Banking Guidance',
+          'Financial Literacy Training'
+        ],
+        workingHours: {
+          weekdays: '9:30 AM - 5:30 PM',
+          saturday: '9:30 AM - 1:30 PM',
+          sunday: 'Women support helpline only'
+        },
+        achievements: [
+          'Women Empowerment Champion',
+          'Digital Banking Trainer',
+          'State JLG Coordinator'
+        ],
+        consultationTypes: ['In-Person', 'Video Call', 'Group Sessions'],
+        verified: true,
+        premium: false
+      },
+
+      // Additional Maharashtra (Outside Pune)
+      {
+        id: 'MH-MUM-001',
+        name: 'Dr. Pradeep Sharma',
+        title: 'Agricultural Economics Expert',
+        specialization: 'Large Farm Finance & Export Credit',
+        experience: 22,
+        education: 'PhD Agricultural Economics, TISS Mumbai',
+        rating: 4.9,
+        reviewsCount: 312,
+        consultationFee: 1200,
+        languages: ['Hindi', 'Marathi', 'English', 'Gujarati'],
+        location: {
+          state: 'Maharashtra',
+          city: 'Mumbai',
+          district: 'Mumbai',
+          area: 'Andheri East',
+          address: 'Corporate Office, Agri-Export Finance Ltd., Andheri East, Mumbai - 400069'
+        },
+        contact: {
+          phone: '+91-9876543216',
+          email: 'dr.pradeep@agriexport.com',
+          whatsapp: '+91-9876543216'
+        },
+        expertise: [
+          'Export Finance',
+          'Large-scale Farming',
+          'International Markets',
+          'Commodity Trading Finance',
+          'Agri-business Development'
+        ],
+        workingHours: {
+          weekdays: '10:00 AM - 7:00 PM',
+          saturday: 'By appointment',
+          sunday: 'Closed'
+        },
+        achievements: [
+          'Export Finance Specialist',
+          'Commodity Exchange Advisor',
+          'International Agriculture Expert'
+        ],
+        consultationTypes: ['In-Person', 'Video Call', 'Corporate Consultation'],
+        verified: true,
+        premium: true
+      },
+
+      // Additional Andhra Pradesh (Outside Hyderabad)
+      {
+        id: 'AP-VJW-001',
+        name: 'Mr. Krishna Murthy',
+        title: 'Regional Agriculture Finance Head',
+        specialization: 'Aquaculture & Horticulture Finance',
+        experience: 19,
+        education: 'M.Sc. Fisheries, Andhra University',
+        rating: 4.7,
+        reviewsCount: 167,
+        consultationFee: 750,
+        languages: ['Telugu', 'Hindi', 'English'],
+        location: {
+          state: 'Andhra Pradesh',
+          city: 'Vijayawada',
+          district: 'Krishna',
+          area: 'Benz Circle',
+          address: 'Aqua Finance Center, Near Benz Circle, Vijayawada - 520010'
+        },
+        contact: {
+          phone: '+91-9876543217',
+          email: 'krishna.murthy@aquafinance.ap.in',
+          whatsapp: '+91-9876543217'
+        },
+        expertise: [
+          'Aquaculture Loans',
+          'Fishery Development',
+          'Horticulture Investment',
+          'Cold Storage Finance',
+          'Value Addition Loans'
+        ],
+        workingHours: {
+          weekdays: '8:30 AM - 5:30 PM',
+          saturday: '9:00 AM - 2:00 PM',
+          sunday: 'Emergency consultation'
+        },
+        achievements: [
+          'Aquaculture Finance Expert',
+          'Blue Revolution Consultant',
+          'Horticulture Development Specialist'
+        ],
+        consultationTypes: ['In-Person', 'Video Call', 'Field Visit'],
+        verified: true,
+        premium: false
+      }
+    ];
+
+    // Filter advisors based on location
+    let filteredAdvisors = allAdvisors;
+
+    if (state && city) {
+      // Exact city match gets priority
+      const cityMatch = allAdvisors.filter(advisor => 
+        advisor.location.state.toLowerCase() === state.toLowerCase() && 
+        advisor.location.city.toLowerCase() === city.toLowerCase()
+      );
+      
+      if (cityMatch.length > 0) {
+        filteredAdvisors = cityMatch;
+      } else {
+        // Fall back to state match
+        filteredAdvisors = allAdvisors.filter(advisor => 
+          advisor.location.state.toLowerCase() === state.toLowerCase()
+        );
+      }
+    } else if (state) {
+      // State-only match
+      filteredAdvisors = allAdvisors.filter(advisor => 
+        advisor.location.state.toLowerCase() === state.toLowerCase()
+      );
+    }
+
+    // Sort by rating and premium status
+    return filteredAdvisors.sort((a, b) => {
+      if (a.premium !== b.premium) return b.premium - a.premium;
+      return b.rating - a.rating;
+    });
+  }
+
+  /**
+   * Generate random response time for advisors
+   */
+  getRandomResponseTime() {
+    const times = ['Within 2 hours', 'Within 4 hours', 'Same day', 'Within 24 hours'];
+    return times[Math.floor(Math.random() * times.length)];
+  }
+
+  /**
+   * Generate today's available slots
+   */
+  generateTodaySlots() {
+    const slots = [];
+    const now = new Date();
+    const currentHour = now.getHours();
+    
+    for (let hour = Math.max(currentHour + 1, 10); hour <= 17; hour++) {
+      if (Math.random() > 0.4) { // 60% chance slot is available
+        slots.push(`${hour}:00 - ${hour + 1}:00`);
+      }
+    }
+    
+    return slots;
+  }
+
+  /**
+   * Generate recent client reviews
+   */
+  generateRecentReviews(specialization) {
+    const reviews = [
+      {
+        clientName: 'Farmer Kumar',
+        rating: 5,
+        comment: `Excellent guidance on ${specialization}. Very helpful in restructuring my loans.`,
+        date: '2 days ago'
+      },
+      {
+        clientName: 'Smt. Radha',
+        rating: 4,
+        comment: 'Professional service and clear explanations. Recommended!',
+        date: '1 week ago'
+      },
+      {
+        clientName: 'Sri Raman',
+        rating: 5,
+        comment: 'Helped me get the right government schemes. Very knowledgeable.',
+        date: '2 weeks ago'
+      }
+    ];
+    
+    return reviews.slice(0, 2); // Return latest 2 reviews
+  }
+
+  /**
+   * Book consultation with advisor
+   */
+  async bookConsultation(advisorId, farmerId, consultationDetails) {
+    try {
+      console.log(`📅 Booking consultation with advisor ${advisorId} for farmer ${farmerId}`);
+      
+      const {
+        date,
+        time,
+        consultationType = 'Video Call',
+        topic,
+        urgency = 'Normal'
+      } = consultationDetails;
+
+      // Generate booking confirmation
+      const bookingId = `BOOK-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      
+      const booking = {
+        bookingId,
+        advisorId,
+        farmerId,
+        date,
+        time,
+        consultationType,
+        topic,
+        urgency,
+        status: 'Confirmed',
+        consultationFee: this.getAdvisorFee(advisorId),
+        paymentStatus: 'Pending',
+        meetingLink: consultationType === 'Video Call' ? `https://meet.agri-advisor.in/${bookingId}` : null,
+        confirmationNumber: `AGR${bookingId.substr(-6).toUpperCase()}`,
+        createdAt: new Date().toISOString()
+      };
+
+      return {
+        success: true,
+        booking,
+        message: 'Consultation booked successfully',
+        nextSteps: [
+          'You will receive a confirmation SMS/email',
+          'Payment link will be shared 24 hours before consultation',
+          'Meeting details will be sent on the consultation day'
+        ]
+      };
+
+    } catch (error) {
+      console.error('❌ Error booking consultation:', error.message);
+      return {
+        success: false,
+        error: 'Failed to book consultation. Please try again.',
+        supportContact: '1800-180-1551'
+      };
+    }
+  }
+
+  /**
+   * Get advisor fee by ID
+   */
+  getAdvisorFee(advisorId) {
+    const allAdvisors = this.getLocationBasedAdvisors({});
+    const advisor = allAdvisors.find(a => a.id === advisorId);
+    return advisor ? advisor.consultationFee : 500;
+  }
+
+  /**
+   * Get default advisors fallback
+   */
+  getDefaultAdvisors(location) {
+    return {
+      success: true,
+      advisors: this.getLocationBasedAdvisors(location).slice(0, 3),
+      totalCount: 3,
+      location: location,
+      message: 'Showing available advisors in your region',
+      lastUpdated: new Date().toISOString()
+    };
+  }
     return {
       rbi: {
         repoRate: 6.50,

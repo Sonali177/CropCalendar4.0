@@ -26,9 +26,26 @@ class MandiDataTrainingService {
     };
 
     this.commodityMapping = {
-      'wheat': 0, 'rice': 1, 'maize': 2, 'onion': 3, 'potato': 4,
-      'tomato': 5, 'soybean': 6, 'cotton': 7, 'sugarcane': 8,
-      'chili': 9, 'turmeric': 10, 'coriander': 11
+      // Cereals
+      'wheat': 0, 'rice': 1, 'maize': 2, 'bajra': 3, 'jowar': 4, 'ragi': 5,
+      // Pulses
+      'tur': 6, 'moong': 7, 'urad': 8, 'gram': 9, 'masoor': 10, 'chana': 11,
+      // Oilseeds
+      'soybean': 12, 'groundnut': 13, 'sunflower': 14, 'sesame': 15, 'safflower': 16, 'mustard': 17,
+      // Cash crops
+      'cotton': 18, 'sugarcane': 19, 'tobacco': 20,
+      // Vegetables
+      'onion': 21, 'potato': 22, 'tomato': 23, 'brinjal': 24, 'okra': 25, 'cauliflower': 26,
+      'cabbage': 27, 'carrot': 28, 'green peas': 29, 'green chilli': 30, 'capsicum': 31,
+      'bottle gourd': 32, 'ridge gourd': 33,
+      // Fruits
+      'mango': 34, 'banana': 35, 'grapes': 36, 'orange': 37, 'pomegranate': 38, 'papaya': 39,
+      'guava': 40, 'apple': 41, 'sweet lime': 42, 'watermelon': 43,
+      // Spices
+      'turmeric': 44, 'coriander': 45, 'cumin': 46, 'fenugreek': 47, 'black pepper': 48,
+      'cardamom': 49, 'cloves': 50, 'ginger': 51, 'garlic': 52,
+      // Flowers
+      'rose': 53, 'jasmine': 54, 'marigold': 55, 'chrysanthemum': 56
     };
 
     this.stateMapping = {
@@ -60,17 +77,45 @@ class MandiDataTrainingService {
 
   /**
    * Collect real-time training data from multiple commodities and states
+   * Enhanced for comprehensive Maharashtra and Andhra Pradesh crop data
    */
   async collectTrainingData() {
     try {
-      console.log('🔄 Collecting real-time mandi data for training...');
+      console.log('🔄 Collecting comprehensive mandi data for Maharashtra and Andhra Pradesh...');
       
-      const commodities = ['wheat', 'rice', 'onion', 'potato', 'tomato'];
-      const states = ['Maharashtra', 'Punjab', 'Haryana', 'Uttar Pradesh'];
+      // Comprehensive crop list for Maharashtra and Andhra Pradesh
+      const commodities = [
+        // Cereals
+        'wheat', 'rice', 'maize', 'bajra', 'jowar', 'ragi',
+        // Pulses
+        'tur', 'moong', 'urad', 'gram', 'masoor', 'chana',
+        // Oilseeds
+        'soybean', 'groundnut', 'sunflower', 'sesame', 'safflower', 'mustard',
+        // Cash crops
+        'cotton', 'sugarcane', 'tobacco',
+        // Vegetables
+        'onion', 'potato', 'tomato', 'brinjal', 'okra', 'cauliflower', 'cabbage', 'carrot',
+        'green peas', 'green chilli', 'capsicum', 'bottle gourd', 'ridge gourd',
+        // Fruits
+        'mango', 'banana', 'grapes', 'orange', 'pomegranate', 'papaya', 'guava',
+        'apple', 'sweet lime', 'watermelon',
+        // Spices
+        'turmeric', 'coriander', 'cumin', 'fenugreek', 'black pepper', 'cardamom',
+        'cloves', 'ginger', 'garlic',
+        // Flowers
+        'rose', 'jasmine', 'marigold', 'chrysanthemum'
+      ];
+      
+      // Focus on Maharashtra and Andhra Pradesh
+      const states = ['Maharashtra', 'Andhra Pradesh'];
       const collectedData = [];
 
-      for (const commodity of commodities) {
-        for (const state of states) {
+      console.log(`📊 Training data collection for ${commodities.length} crops across ${states.length} states`);
+
+      for (const state of states) {
+        console.log(`🌾 Collecting data for ${state}...`);
+        
+        for (const commodity of commodities) {
           try {
             const data = await this.mandiService.getMandiPrices(commodity, state);
             
@@ -78,12 +123,20 @@ class MandiDataTrainingService {
               const processedData = this.preprocessData(data.data, commodity, state);
               collectedData.push(...processedData);
               
-              console.log(`✅ Collected ${processedData.length} data points for ${commodity} in ${state}`);
+              console.log(`✅ ${state} - ${commodity}: ${processedData.length} data points`);
+            } else {
+              console.log(`⚪ ${state} - ${commodity}: No data available`);
             }
+            
+            // Add small delay to prevent API rate limiting
+            await new Promise(resolve => setTimeout(resolve, 100));
+            
           } catch (error) {
-            console.warn(`⚠️ Failed to collect data for ${commodity} in ${state}:`, error.message);
+            console.warn(`⚠️ ${state} - ${commodity}: ${error.message}`);
           }
         }
+        
+        console.log(`🎯 Completed ${state}: ${collectedData.filter(d => d.state === state).length} total data points`);
       }
 
       if (collectedData.length > 0) {
@@ -501,6 +554,145 @@ class MandiDataTrainingService {
     
     // Train model
     return await this.trainPredictionModel();
+  }
+
+  /**
+   * Comprehensive training for Maharashtra and Andhra Pradesh
+   * This method performs intensive data collection and training
+   */
+  async trainComprehensiveMandiData() {
+    console.log('🚀 Starting comprehensive mandi data training for Maharashtra and Andhra Pradesh...');
+    
+    const startTime = Date.now();
+    const stats = {
+      totalCrops: 0,
+      totalDataPoints: 0,
+      successfulCrops: 0,
+      failedCrops: 0,
+      maharashtraData: 0,
+      andhraData: 0,
+      trainingResults: null
+    };
+
+    try {
+      // Comprehensive crop list for both states
+      const allCrops = [
+        // Cereals & Grains
+        'wheat', 'rice', 'maize', 'bajra', 'jowar', 'ragi', 'barley',
+        // Pulses
+        'tur', 'moong', 'urad', 'gram', 'masoor', 'chana', 'field pea', 'lathyrus',
+        // Oilseeds
+        'soybean', 'groundnut', 'sunflower', 'sesame', 'safflower', 'mustard', 'linseed', 'castor seed',
+        // Cash crops
+        'cotton', 'sugarcane', 'tobacco', 'jute',
+        // Vegetables (Major)
+        'onion', 'potato', 'tomato', 'brinjal', 'okra', 'cauliflower', 'cabbage', 'carrot',
+        'green peas', 'green chilli', 'capsicum', 'bottle gourd', 'ridge gourd', 'bitter gourd',
+        'pumpkin', 'cucumber', 'radish', 'beetroot', 'spinach', 'fenugreek leaves',
+        // Fruits
+        'mango', 'banana', 'grapes', 'orange', 'pomegranate', 'papaya', 'guava',
+        'apple', 'sweet lime', 'watermelon', 'muskmelon', 'custard apple', 'jackfruit',
+        // Spices & Condiments
+        'turmeric', 'coriander', 'cumin', 'fenugreek', 'black pepper', 'cardamom',
+        'cloves', 'ginger', 'garlic', 'dry chilli', 'tamarind', 'ajwain',
+        // Flowers & Others
+        'rose', 'jasmine', 'marigold', 'chrysanthemum', 'coconut', 'areca nut'
+      ];
+
+      const states = ['Maharashtra', 'Andhra Pradesh'];
+      stats.totalCrops = allCrops.length;
+
+      console.log(`📊 Training on ${allCrops.length} crops across ${states.length} states`);
+      console.log('🎯 Target states: Maharashtra, Andhra Pradesh');
+
+      const allCollectedData = [];
+
+      // Collect data for each state
+      for (const state of states) {
+        console.log(`\n🌾 === COLLECTING DATA FOR ${state.toUpperCase()} ===`);
+        let stateDataCount = 0;
+
+        for (let i = 0; i < allCrops.length; i++) {
+          const crop = allCrops[i];
+          const progress = Math.round(((i + 1) / allCrops.length) * 100);
+          
+          try {
+            console.log(`[${progress}%] ${state} - ${crop}...`);
+            
+            const cropData = await this.mandiService.getMandiPrices(crop, state);
+            
+            if (cropData.success && cropData.data && cropData.data.length > 0) {
+              const processedData = this.preprocessData(cropData.data, crop, state);
+              allCollectedData.push(...processedData);
+              stateDataCount += processedData.length;
+              stats.successfulCrops++;
+              
+              console.log(`  ✅ ${processedData.length} data points collected`);
+            } else {
+              console.log(`  ⚪ No data available`);
+            }
+            
+            // Small delay to prevent overwhelming APIs
+            await new Promise(resolve => setTimeout(resolve, 200));
+            
+          } catch (error) {
+            stats.failedCrops++;
+            console.log(`  ❌ Error: ${error.message}`);
+          }
+        }
+
+        if (state === 'Maharashtra') {
+          stats.maharashtraData = stateDataCount;
+        } else {
+          stats.andhraData = stateDataCount;
+        }
+
+        console.log(`🎯 ${state} complete: ${stateDataCount} data points collected`);
+      }
+
+      stats.totalDataPoints = allCollectedData.length;
+      console.log(`\n📈 COLLECTION SUMMARY:`);
+      console.log(`   Total data points: ${stats.totalDataPoints}`);
+      console.log(`   Maharashtra: ${stats.maharashtraData} points`);
+      console.log(`   Andhra Pradesh: ${stats.andhraData} points`);
+      console.log(`   Successful crops: ${stats.successfulCrops}/${stats.totalCrops}`);
+
+      // Save collected data
+      if (allCollectedData.length > 0) {
+        await this.saveTrainingData(allCollectedData);
+        console.log('💾 Training data saved successfully');
+
+        // Train the model
+        console.log('\n🤖 TRAINING MACHINE LEARNING MODEL...');
+        const trainingResult = await this.trainPredictionModel();
+        stats.trainingResults = trainingResult;
+
+        const endTime = Date.now();
+        const duration = Math.round((endTime - startTime) / 1000);
+
+        console.log(`\n🎉 COMPREHENSIVE TRAINING COMPLETED!`);
+        console.log(`   Duration: ${duration} seconds`);
+        console.log(`   Data collected: ${stats.totalDataPoints} points`);
+        console.log(`   Model trained: ${trainingResult ? 'Success' : 'Failed'}`);
+
+        return {
+          success: true,
+          stats,
+          duration,
+          message: `Successfully trained on ${stats.totalDataPoints} data points from ${stats.successfulCrops} crops`
+        };
+      } else {
+        throw new Error('No data could be collected for training');
+      }
+
+    } catch (error) {
+      console.error('❌ Comprehensive training failed:', error.message);
+      return {
+        success: false,
+        error: error.message,
+        stats
+      };
+    }
   }
 
   /**

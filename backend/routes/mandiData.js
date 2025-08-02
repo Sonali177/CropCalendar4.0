@@ -397,4 +397,66 @@ router.post('/ml/collect', async (req, res) => {
   }
 });
 
+/**
+ * Comprehensive training for Maharashtra and Andhra Pradesh
+ * POST /api/mandi-data/ml/train-comprehensive
+ */
+router.post('/ml/train-comprehensive', async (req, res) => {
+  try {
+    console.log('🚀 Comprehensive mandi data training initiated for Maharashtra and Andhra Pradesh');
+    
+    // Set longer timeout for this intensive operation
+    req.setTimeout(600000); // 10 minutes
+    
+    const result = await trainingService.trainComprehensiveMandiData();
+    
+    if (result.success) {
+      res.json({
+        success: true,
+        data: result,
+        message: `Comprehensive training completed successfully. ${result.stats.totalDataPoints} data points collected from ${result.stats.successfulCrops} crops.`
+      });
+    } else {
+      res.status(500).json({
+        success: false,
+        message: 'Comprehensive training failed',
+        error: result.error,
+        stats: result.stats
+      });
+    }
+
+  } catch (error) {
+    console.error('❌ Error in comprehensive training route:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to execute comprehensive training',
+      error: error.message
+    });
+  }
+});
+
+/**
+ * Get comprehensive training status and progress
+ * GET /api/mandi-data/ml/training-status
+ */
+router.get('/ml/training-status', async (req, res) => {
+  try {
+    const status = await trainingService.getTrainingStatus();
+    
+    res.json({
+      success: true,
+      data: status,
+      message: 'Training status retrieved successfully'
+    });
+
+  } catch (error) {
+    console.error('❌ Error in training status route:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to get training status',
+      error: error.message
+    });
+  }
+});
+
 module.exports = router;

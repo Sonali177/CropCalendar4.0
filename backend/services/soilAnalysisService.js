@@ -1,5 +1,6 @@
 const axios = require('axios');
 const moment = require('moment');
+const { cropData } = require('../data/cropData');
 
 class SoilAnalysisService {
   constructor() {
@@ -62,6 +63,9 @@ class SoilAnalysisService {
       // Generate recommendations
       const recommendations = this.generateRecommendations(soilParameters, vegetationIndices);
       
+      // Generate crop recommendations based on soil conditions
+      const cropRecommendations = this.generateCropRecommendations(soilParameters, latitude, longitude, analysisDate);
+
       // Get location information
       const locationInfo = await this.reverseGeocode({ latitude, longitude });
 
@@ -79,6 +83,7 @@ class SoilAnalysisService {
         soilParameters,
         soilHealthScore,
         recommendations,
+        cropRecommendations,
         confidence: this.calculateConfidence(sentinelData.cloudCover, sentinelData.dataQuality),
         rawData: {
           sentinelScene: sentinelData.sceneId,
@@ -472,6 +477,338 @@ class SoilAnalysisService {
     }
     
     return recommendations.slice(0, 5); // Return top 5 recommendations
+  }
+
+  /**
+   * Generate crop recommendations based on soil conditions
+   * @param {Object} soilParameters - Soil analysis parameters
+   * @param {number} latitude - Location latitude
+   * @param {number} longitude - Location longitude 
+   * @param {string} analysisDate - Date of analysis
+   * @returns {Array} Array of crop recommendations
+   */
+  generateCropRecommendations(soilParameters, latitude, longitude, analysisDate) {
+    try {
+      console.log('🌾 Generating crop recommendations based on soil analysis...');
+      
+      const recommendedCrops = [];
+      const currentMonth = moment(analysisDate).month() + 1; // moment months are 0-based
+      const isNorthernRegion = latitude > 23.5; // Rough division for India
+      
+      // Analyze each crop against current soil conditions
+      for (const crop of cropData.crops) {
+        const suitabilityScore = this.calculateCropSuitability(crop, soilParameters, currentMonth, isNorthernRegion);
+        
+        if (suitabilityScore.totalScore >= 60) { // Only recommend crops with good suitability
+          recommendedCrops.push({
+            name: crop.name,
+            scientificName: crop.scientificName,
+            category: crop.category,
+            suitabilityScore: suitabilityScore.totalScore,
+            confidence: suitabilityScore.confidence,
+            reasons: suitabilityScore.reasons,
+            warnings: suitabilityScore.warnings,
+            recommendations: suitabilityScore.recommendations,
+            expectedYield: suitabilityScore.expectedYield,
+            growingPeriod: crop.growingPeriodDays,
+            difficulty: crop.difficulty,
+            plantingWindow: this.getPlantingWindow(crop, currentMonth, isNorthernRegion),
+            requirements: {
+              soilPH: crop.requirements.soilPH,
+              soilMoisture: crop.requirements.soilMoisture,
+              temperature: crop.requirements.temperature
+            }
+          });
+        }
+      }
+      
+      // Sort by suitability score (highest first)
+      recommendedCrops.sort((a, b) => b.suitabilityScore - a.suitabilityScore);
+      
+      // Return top 10 recommendations
+      const topRecommendations = recommendedCrops.slice(0, 10);
+      
+      console.log(`✅ Generated ${topRecommendations.length} crop recommendations`);
+      
+      return {
+        totalAnalyzed: cropData.crops.length,
+        recommendedCount: topRecommendations.length,
+        analysisDate: analysisDate,
+        location: { latitude, longitude },
+        soilSummary: {
+          pH: soilParameters.ph.value,
+          moisture: soilParameters.moisture.percentage,
+          organicMatter: soilParameters.organicMatter.percentage,
+          fertility: soilParameters.fertility.score
+        },
+        recommendations: topRecommendations
+      };
+      
+    } catch (error) {
+      console.error('❌ Error generating crop recommendations:', error.message);
+      return {
+        error: 'Failed to generate crop recommendations',
+        message: error.message,
+        recommendations: []
+      };
+    }
+  }
+
+  /**
+   * Calculate crop suitability score based on soil conditions
+   * @param {Object} crop - Crop data object
+   * @param {Object} soilParameters - Current soil conditions
+   * @param {number} currentMonth - Current month (1-12)
+   * @param {boolean} isNorthernRegion - Whether location is in northern region
+   * @returns {Object} Suitability analysis
+   */
+  calculateCropSuitability(crop, soilParameters, currentMonth, isNorthernRegion) {
+    const scores = {
+      pH: 0,
+      moisture: 0,
+      organicMatter: 0,
+      fertility: 0,
+      timing: 0
+    };
+    
+    const reasons = [];
+    const warnings = [];
+    const recommendations = [];
+    
+    // pH suitability
+    const currentPH = soilParameters.ph.value;
+    const idealPH = crop.requirements.soilPH;
+    
+    if (currentPH >= idealPH.minimum && currentPH <= idealPH.maximum) {
+      if (Math.abs(currentPH - idealPH.optimal) <= 0.3) {
+        scores.pH = 100;
+        reasons.push(`Optimal soil pH (${currentPH}) for ${crop.name}`);
+      } else {
+        scores.pH = 80;
+        reasons.push(`Good soil pH (${currentPH}) for ${crop.name}`);
+      }
+    } else if (Math.abs(currentPH - idealPH.optimal) <= 1.0) {
+      scores.pH = 60;
+      warnings.push(`Soil pH (${currentPH}) is suboptimal for ${crop.name} (ideal: ${idealPH.optimal})`);
+      if (currentPH < idealPH.minimum) {
+        recommendations.push(`Apply lime to raise soil pH for better ${crop.name} growth`);
+      } else {
+        recommendations.push(`Apply sulfur to lower soil pH for better ${crop.name} growth`);
+      }
+    } else {
+      scores.pH = 30;
+      warnings.push(`Soil pH (${currentPH}) is poor for ${crop.name} (ideal range: ${idealPH.minimum}-${idealPH.maximum})`);
+    }
+    
+    // Moisture suitability
+    const currentMoisture = soilParameters.moisture.percentage;
+    const idealMoisture = crop.requirements.soilMoisture;
+    
+    if (currentMoisture >= idealMoisture.minimum && currentMoisture <= idealMoisture.maximum) {
+      if (Math.abs(currentMoisture - idealMoisture.optimal) <= 10) {
+        scores.moisture = 100;
+        reasons.push(`Optimal soil moisture (${currentMoisture}%) for ${crop.name}`);
+      } else {
+        scores.moisture = 85;
+        reasons.push(`Good soil moisture (${currentMoisture}%) for ${crop.name}`);
+      }
+    } else if (Math.abs(currentMoisture - idealMoisture.optimal) <= 20) {
+      scores.moisture = 65;
+      if (currentMoisture < idealMoisture.minimum) {
+        warnings.push(`Soil moisture (${currentMoisture}%) is low for ${crop.name}`);
+        recommendations.push(`Increase irrigation for ${crop.name} cultivation`);
+      } else {
+        warnings.push(`Soil moisture (${currentMoisture}%) is high for ${crop.name}`);
+        recommendations.push(`Improve drainage before planting ${crop.name}`);
+      }
+    } else {
+      scores.moisture = 40;
+      warnings.push(`Soil moisture (${currentMoisture}%) is unsuitable for ${crop.name} (ideal: ${idealMoisture.optimal}%)`);
+    }
+    
+    // Organic matter suitability
+    const currentOM = soilParameters.organicMatter.percentage;
+    if (currentOM >= 3) {
+      scores.organicMatter = 100;
+      reasons.push(`Excellent organic matter content (${currentOM}%) supports ${crop.name}`);
+    } else if (currentOM >= 2) {
+      scores.organicMatter = 80;
+      reasons.push(`Good organic matter content (${currentOM}%) for ${crop.name}`);
+    } else if (currentOM >= 1) {
+      scores.organicMatter = 60;
+      warnings.push(`Moderate organic matter (${currentOM}%) - could be improved for ${crop.name}`);
+      recommendations.push(`Add compost or manure to improve soil for ${crop.name}`);
+    } else {
+      scores.organicMatter = 40;
+      warnings.push(`Low organic matter (${currentOM}%) may limit ${crop.name} growth`);
+      recommendations.push(`Significant organic matter improvement needed for ${crop.name}`);
+    }
+    
+    // Fertility suitability
+    const currentFertility = soilParameters.fertility.score;
+    if (currentFertility >= 80) {
+      scores.fertility = 100;
+      reasons.push(`High soil fertility supports excellent ${crop.name} growth`);
+    } else if (currentFertility >= 60) {
+      scores.fertility = 85;
+      reasons.push(`Good soil fertility for ${crop.name} cultivation`);
+    } else if (currentFertility >= 40) {
+      scores.fertility = 65;
+      warnings.push(`Moderate soil fertility - may need fertilization for ${crop.name}`);
+      recommendations.push(`Apply balanced NPK fertilizer for ${crop.name}`);
+    } else {
+      scores.fertility = 45;
+      warnings.push(`Low soil fertility requires significant improvement for ${crop.name}`);
+      recommendations.push(`Soil test and comprehensive fertilization program needed for ${crop.name}`);
+    }
+    
+    // Timing suitability
+    const plantingWindows = isNorthernRegion ? crop.plantingSeasons.northern : crop.plantingSeasons.southern;
+    let timingScore = 0;
+    let bestWindow = null;
+    
+    for (const window of plantingWindows) {
+      if (currentMonth >= window.start && currentMonth <= window.end) {
+        timingScore = 100;
+        bestWindow = window;
+        reasons.push(`Perfect planting time for ${crop.name} (${window.type} season)`);
+        break;
+      } else {
+        // Check if within 1 month of planting window
+        const distanceToStart = Math.min(
+          Math.abs(currentMonth - window.start),
+          Math.abs(currentMonth - window.start + 12),
+          Math.abs(currentMonth - window.start - 12)
+        );
+        const distanceToEnd = Math.min(
+          Math.abs(currentMonth - window.end),
+          Math.abs(currentMonth - window.end + 12),
+          Math.abs(currentMonth - window.end - 12)
+        );
+        const minDistance = Math.min(distanceToStart, distanceToEnd);
+        
+        if (minDistance <= 1 && timingScore < 70) {
+          timingScore = 70;
+          bestWindow = window;
+          warnings.push(`Near planting season for ${crop.name} (${window.type} season: ${this.getMonthName(window.start)}-${this.getMonthName(window.end)})`);
+        } else if (minDistance <= 2 && timingScore < 50) {
+          timingScore = 50;
+          bestWindow = window;
+          warnings.push(`Approaching planting season for ${crop.name} (${window.type} season: ${this.getMonthName(window.start)}-${this.getMonthName(window.end)})`);
+        }
+      }
+    }
+    
+    scores.timing = timingScore;
+    
+    // Calculate total score (weighted average)
+    const weights = {
+      pH: 0.25,
+      moisture: 0.25,
+      organicMatter: 0.15,
+      fertility: 0.20,
+      timing: 0.15
+    };
+    
+    const totalScore = Math.round(
+      scores.pH * weights.pH +
+      scores.moisture * weights.moisture +
+      scores.organicMatter * weights.organicMatter +
+      scores.fertility * weights.fertility +
+      scores.timing * weights.timing
+    );
+    
+    // Calculate confidence based on data quality
+    const confidence = Math.min(95, Math.max(60, totalScore - 10));
+    
+    // Calculate expected yield modifier
+    let expectedYield = 'Standard';
+    if (totalScore >= 90) expectedYield = 'Excellent';
+    else if (totalScore >= 80) expectedYield = 'Very Good';
+    else if (totalScore >= 70) expectedYield = 'Good';
+    else if (totalScore >= 60) expectedYield = 'Moderate';
+    else expectedYield = 'Below Average';
+    
+    return {
+      totalScore,
+      confidence,
+      scores,
+      reasons,
+      warnings,
+      recommendations,
+      expectedYield,
+      bestPlantingWindow: bestWindow
+    };
+  }
+
+  /**
+   * Get planting window information for a crop
+   * @param {Object} crop - Crop data
+   * @param {number} currentMonth - Current month
+   * @param {boolean} isNorthernRegion - Region flag
+   * @returns {Object} Planting window info
+   */
+  getPlantingWindow(crop, currentMonth, isNorthernRegion) {
+    const plantingWindows = isNorthernRegion ? crop.plantingSeasons.northern : crop.plantingSeasons.southern;
+    
+    for (const window of plantingWindows) {
+      if (currentMonth >= window.start && currentMonth <= window.end) {
+        return {
+          status: 'optimal',
+          season: window.type,
+          period: `${this.getMonthName(window.start)} - ${this.getMonthName(window.end)}`,
+          daysRemaining: this.calculateDaysInWindow(currentMonth, window.end)
+        };
+      }
+    }
+    
+    // Find next planting window
+    let nextWindow = null;
+    let shortestWait = 12;
+    
+    for (const window of plantingWindows) {
+      let monthsUntil = window.start - currentMonth;
+      if (monthsUntil <= 0) monthsUntil += 12;
+      
+      if (monthsUntil < shortestWait) {
+        shortestWait = monthsUntil;
+        nextWindow = window;
+      }
+    }
+    
+    return {
+      status: 'upcoming',
+      season: nextWindow?.type || 'unknown',
+      period: nextWindow ? `${this.getMonthName(nextWindow.start)} - ${this.getMonthName(nextWindow.end)}` : 'TBD',
+      monthsUntil: shortestWait
+    };
+  }
+
+  /**
+   * Helper function to get month name
+   * @param {number} monthNum - Month number (1-12)
+   * @returns {string} Month name
+   */
+  getMonthName(monthNum) {
+    const months = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    return months[monthNum - 1] || 'Unknown';
+  }
+
+  /**
+   * Calculate days remaining in planting window
+   * @param {number} currentMonth - Current month
+   * @param {number} endMonth - End month of window
+   * @returns {number} Days remaining
+   */
+  calculateDaysInWindow(currentMonth, endMonth) {
+    if (endMonth >= currentMonth) {
+      return (endMonth - currentMonth) * 30; // Rough estimate
+    } else {
+      return (12 - currentMonth + endMonth) * 30;
+    }
   }
 
   /**

@@ -9,7 +9,11 @@ module.exports = {
       );
       
       if (forkTsCheckerIndex !== -1) {
-        webpackConfig.plugins.splice(forkTsCheckerIndex, 1);
+        webpackConfig.plugins[forkTsCheckerIndex].options = {
+          ...webpackConfig.plugins[forkTsCheckerIndex].options,
+          memoryLimit: 512,
+          workers: 1,
+        };
       }
 
       // Optimize memory usage
@@ -17,11 +21,25 @@ module.exports = {
         ...webpackConfig.optimization,
         splitChunks: {
           chunks: 'all',
+          maxSize: 244000,
           cacheGroups: {
             vendor: {
               test: /[\\/]node_modules[\\/]/,
               name: 'vendors',
               chunks: 'all',
+              maxSize: 244000,
+            },
+            leaflet: {
+              test: /[\\/]node_modules[\\/](leaflet|react-leaflet)[\\/]/,
+              name: 'leaflet',
+              chunks: 'all',
+              priority: 10,
+            },
+            mui: {
+              test: /[\\/]node_modules[\\/]@mui[\\/]/,
+              name: 'mui',
+              chunks: 'all',
+              priority: 10,
             },
           },
         },

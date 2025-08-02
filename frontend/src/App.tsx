@@ -16,7 +16,10 @@ import MandiDataPage from './pages/MandiDataPage';
 import DebtCounselingPage from './pages/DebtCounselingPage';
 import SoilAnalysisPage from './pages/SoilAnalysisPage';
 import SoilTestBookingPage from './pages/SoilTestBookingPage';
+import { LoginPage } from './pages/LoginPage';
+import { RegistrationPage } from './pages/RegistrationPage';
 import { CropCalendarProvider } from './context/CropCalendarContext';
+import { AuthProvider } from './context/AuthContext';
 import { agriculturalTheme } from './theme/theme';
 
 import './App.css';
@@ -26,28 +29,32 @@ function App() {
     <ThemeProvider theme={agriculturalTheme}>
       <CssBaseline />
       <LocalizationProvider dateAdapter={AdapterDayjs}>
-        <CropCalendarProvider>
-          <Router>
-            <div className="App">
-              <Header />
-              <main>
-                <Routes>
-                  <Route path="/" element={<HomePage />} />
-                  <Route path="/crop-calendar" element={<CropCalendarPage />} />
-                  <Route path="/sos-emergency" element={<SOSEmergencyPage />} />
-                  <Route path="/sos-emergency/:emergencyId" element={<SOSEmergencyPage />} />
-                  <Route path="/sustainable-practices" element={<SustainablePracticesPage />} />
-                  <Route path="/weather" element={<WeatherPage />} />
-                  <Route path="/government-schemes" element={<GovernmentSchemesPage />} />
-                  <Route path="/mandi-data" element={<MandiDataPage />} />
-                  <Route path="/debt-counseling" element={<DebtCounselingPage />} />
-                  <Route path="/soil-analysis" element={<SoilAnalysisPage />} />
-                  <Route path="/soil-test-booking" element={<SoilTestBookingPage />} />
-                </Routes>
-              </main>
-            </div>
-          </Router>
-        </CropCalendarProvider>
+        <AuthProvider>
+          <CropCalendarProvider>
+            <Router>
+              <div className="App">
+                <Header />
+                <main>
+                  <Routes>
+                    <Route path="/" element={<HomePage />} />
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/register" element={<RegistrationPage />} />
+                    <Route path="/crop-calendar" element={<CropCalendarPage />} />
+                    <Route path="/sos-emergency" element={<SOSEmergencyPage />} />
+                    <Route path="/sos-emergency/:emergencyId" element={<SOSEmergencyPage />} />
+                    <Route path="/sustainable-practices" element={<SustainablePracticesPage />} />
+                    <Route path="/weather" element={<WeatherPage />} />
+                    <Route path="/government-schemes" element={<GovernmentSchemesPage />} />
+                    <Route path="/mandi-data" element={<MandiDataPage />} />
+                    <Route path="/debt-counseling" element={<DebtCounselingPage />} />
+                    <Route path="/soil-analysis" element={<SoilAnalysisPage />} />
+                    <Route path="/soil-test-booking" element={<SoilTestBookingPage />} />
+                  </Routes>
+                </main>
+              </div>
+            </Router>
+          </CropCalendarProvider>
+        </AuthProvider>
       </LocalizationProvider>
     </ThemeProvider>
   );

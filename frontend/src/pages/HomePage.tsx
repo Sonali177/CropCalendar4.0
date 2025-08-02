@@ -97,6 +97,15 @@ const HomePage: React.FC = () => {
       badge: 'NEW'
     },
     {
+      title: 'Soil Test Booking',
+      subtitle: 'Book lab tests for soil health',
+      icon: <AppIcons.SoilAnalysis sx={{ fontSize: 'inherit' }} />,
+      path: '/soil-test-booking',
+      color: 'earth' as const,
+      size: 'md' as const,
+      badge: 'BOOK'
+    },
+    {
       title: 'Sustainable Practices',
       subtitle: 'Eco-friendly farming methods',
       icon: <SustainableIcon sx={{ fontSize: 'inherit' }} />,

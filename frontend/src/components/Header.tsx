@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   AppBar,
   Toolbar,
@@ -12,6 +12,8 @@ import {
   MenuItem,
   useMediaQuery,
   useTheme,
+  Avatar,
+  Divider,
 } from '@mui/material';
 import { 
   Agriculture, 
@@ -20,15 +22,23 @@ import {
   Menu as MenuIcon, 
   Cloud,
   Nature,
-  Emergency
+  Emergency,
+  Person,
+  Logout,
+  Login
 } from '@mui/icons-material';
 import { designTokens } from '../theme/theme';
+import { useAuth } from '../context/AuthContext';
 
 const Header: React.FC = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [userMenuAnchorEl, setUserMenuAnchorEl] = useState<null | HTMLElement>(null);
+  
+  const { farmer, isAuthenticated, logout } = useAuth();
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -36,6 +46,28 @@ const Header: React.FC = () => {
 
   const handleMenuClose = () => {
     setAnchorEl(null);
+  };
+
+  const handleUserMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
+    setUserMenuAnchorEl(event.currentTarget);
+  };
+
+  const handleUserMenuClose = () => {
+    setUserMenuAnchorEl(null);
+  };
+
+  const handleLogout = () => {
+    logout();
+    handleUserMenuClose();
+    navigate('/');
+  };
+
+  const handleLogin = () => {
+    navigate('/login');
+  };
+
+  const handleRegister = () => {
+    navigate('/register');
   };
 
   return (
@@ -184,6 +216,22 @@ const Header: React.FC = () => {
                 </MenuItem>
                 <MenuItem
                   component={Link}
+                  to="/soil-test-booking"
+                  onClick={handleMenuClose}
+                  sx={{
+                    bgcolor: location.pathname === '/soil-test-booking' ? 'rgba(255,255,255,0.2)' : 'transparent',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1,
+                    px: 3,
+                    py: 1.5
+                  }}
+                >
+                  <Nature sx={{ fontSize: 20 }} />
+                  Soil Test
+                </MenuItem>
+                <MenuItem
+                  component={Link}
                   to="/sos-emergency"
                   onClick={handleMenuClose}
                   sx={{
@@ -199,6 +247,88 @@ const Header: React.FC = () => {
                   <Emergency sx={{ fontSize: 20 }} />
                   Emergency
                 </MenuItem>
+                
+                {/* Mobile Authentication Menu Items */}
+                {isAuthenticated ? (
+                  <>
+                    <MenuItem sx={{ px: 3, py: 1.5, flexDirection: 'column', alignItems: 'flex-start' }}>
+                      <Typography variant="subtitle2" fontWeight="bold">
+                        {farmer?.firstName} {farmer?.lastName}
+                      </Typography>
+                      <Typography variant="caption" color="rgba(255,255,255,0.7)">
+                        {farmer?.email}
+                      </Typography>
+                    </MenuItem>
+                    <MenuItem
+                      onClick={handleMenuClose}
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1,
+                        px: 3,
+                        py: 1.5
+                      }}
+                    >
+                      <Person sx={{ fontSize: 20 }} />
+                      Profile
+                    </MenuItem>
+                    <MenuItem
+                      onClick={() => {
+                        handleLogout();
+                        handleMenuClose();
+                      }}
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1,
+                        px: 3,
+                        py: 1.5
+                      }}
+                    >
+                      <Logout sx={{ fontSize: 20 }} />
+                      Logout
+                    </MenuItem>
+                  </>
+                ) : (
+                  <>
+                    <MenuItem
+                      onClick={() => {
+                        handleLogin();
+                        handleMenuClose();
+                      }}
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1,
+                        px: 3,
+                        py: 1.5
+                      }}
+                    >
+                      <Login sx={{ fontSize: 20 }} />
+                      Login
+                    </MenuItem>
+                    <MenuItem
+                      onClick={() => {
+                        handleRegister();
+                        handleMenuClose();
+                      }}
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1,
+                        px: 3,
+                        py: 1.5,
+                        bgcolor: 'rgba(255,255,255,0.1)',
+                        '&:hover': {
+                          bgcolor: 'rgba(255,255,255,0.2)'
+                        }
+                      }}
+                    >
+                      <Person sx={{ fontSize: 20 }} />
+                      Register
+                    </MenuItem>
+                  </>
+                )}
               </Menu>
             </>
           ) : (
@@ -266,6 +396,142 @@ const Header: React.FC = () => {
               >
                 Weather
               </Button>
+              <Button
+                component={Link}
+                to="/soil-test-booking"
+                color="inherit"
+                startIcon={<Nature />}
+                sx={{
+                  bgcolor: location.pathname === '/soil-test-booking' ? 'rgba(255,255,255,0.2)' : 'transparent',
+                  borderRadius: 2,
+                  px: 3,
+                  py: 1,
+                  fontWeight: 600,
+                  border: location.pathname === '/soil-test-booking' ? '1px solid rgba(255,255,255,0.3)' : '1px solid transparent',
+                  '&:hover': { 
+                    bgcolor: 'rgba(255,255,255,0.15)',
+                    border: '1px solid rgba(255,255,255,0.3)'
+                  },
+                  transition: 'all 0.3s ease'
+                }}
+              >
+                Soil Test
+              </Button>
+
+              {/* Authentication Section */}
+              <Box sx={{ ml: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                {isAuthenticated ? (
+                  <>
+                    <IconButton
+                      onClick={handleUserMenuOpen}
+                      sx={{
+                        bgcolor: 'rgba(255,255,255,0.1)',
+                        borderRadius: 2,
+                        p: 1,
+                        '&:hover': { 
+                          bgcolor: 'rgba(255,255,255,0.2)',
+                        },
+                        transition: 'all 0.3s ease'
+                      }}
+                    >
+                      <Avatar sx={{ 
+                        width: 32, 
+                        height: 32, 
+                        bgcolor: designTokens.colors.primary[400],
+                        fontSize: '14px'
+                      }}>
+                        {farmer?.firstName?.[0]}{farmer?.lastName?.[0]}
+                      </Avatar>
+                    </IconButton>
+                    <Menu
+                      anchorEl={userMenuAnchorEl}
+                      open={Boolean(userMenuAnchorEl)}
+                      onClose={handleUserMenuClose}
+                      anchorOrigin={{
+                        vertical: 'bottom',
+                        horizontal: 'right',
+                      }}
+                      transformOrigin={{
+                        vertical: 'top',
+                        horizontal: 'right',
+                      }}
+                      PaperProps={{
+                        sx: {
+                          mt: 1,
+                          background: 'rgba(255,255,255,0.95)',
+                          backdropFilter: 'blur(10px)',
+                          color: 'text.primary',
+                          minWidth: 200,
+                          '& .MuiMenuItem-root': {
+                            '&:hover': {
+                              bgcolor: 'rgba(25, 118, 210, 0.1)'
+                            }
+                          }
+                        }
+                      }}
+                    >
+                      <MenuItem sx={{ px: 2, py: 1.5, flexDirection: 'column', alignItems: 'flex-start' }}>
+                        <Typography variant="subtitle2" fontWeight="bold">
+                          {farmer?.firstName} {farmer?.lastName}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {farmer?.email}
+                        </Typography>
+                      </MenuItem>
+                      <Divider />
+                      <MenuItem onClick={handleUserMenuClose} sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 2, py: 1.5 }}>
+                        <Person sx={{ fontSize: 20 }} />
+                        Profile
+                      </MenuItem>
+                      <MenuItem onClick={handleLogout} sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 2, py: 1.5 }}>
+                        <Logout sx={{ fontSize: 20 }} />
+                        Logout
+                      </MenuItem>
+                    </Menu>
+                  </>
+                ) : (
+                  <>
+                    <Button
+                      onClick={handleLogin}
+                      color="inherit"
+                      startIcon={<Login />}
+                      sx={{
+                        borderRadius: 2,
+                        px: 2,
+                        py: 1,
+                        fontWeight: 600,
+                        border: '1px solid rgba(255,255,255,0.3)',
+                        '&:hover': { 
+                          bgcolor: 'rgba(255,255,255,0.15)',
+                          border: '1px solid rgba(255,255,255,0.5)'
+                        },
+                        transition: 'all 0.3s ease'
+                      }}
+                    >
+                      Login
+                    </Button>
+                    <Button
+                      onClick={handleRegister}
+                      sx={{
+                        bgcolor: 'rgba(255,255,255,0.9)',
+                        color: designTokens.colors.primary[700],
+                        borderRadius: 2,
+                        px: 2,
+                        py: 1,
+                        fontWeight: 600,
+                        '&:hover': { 
+                          bgcolor: 'white',
+                          transform: 'translateY(-1px)',
+                          boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
+                        },
+                        transition: 'all 0.3s ease'
+                      }}
+                    >
+                      Register
+                    </Button>
+                  </>
+                )}
+              </Box>
               <IconButton
                 component={Link}
                 to="/sos-emergency"
